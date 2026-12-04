@@ -36,11 +36,11 @@ export const CareerDiscoveryView: React.FC<CareerDiscoveryViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
         <div>
-          <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">Career Discovery</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Role pathways aligned with {profile.fieldOfStudy} and your {profile.experienceLevel.toLowerCase()} skillset.
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Career Discovery</h1>
+          <p className="text-sm text-slate-300 mt-1">
+            Personalized career tracks aligned with <span className="text-cyan-300 font-medium">{profile.fieldOfStudy}</span> and your <span className="text-cyan-300 font-medium">{profile.experienceLevel.toLowerCase()}</span> skillset.
           </p>
         </div>
 
@@ -48,7 +48,7 @@ export const CareerDiscoveryView: React.FC<CareerDiscoveryViewProps> = ({
           type="button"
           onClick={handleRefresh}
           disabled={isLoading}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs sm:text-sm font-semibold hover:from-blue-500 hover:to-indigo-500 disabled:opacity-60 transition-all shadow-md shadow-blue-900/30 whitespace-nowrap shrink-0"
         >
           {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
           <span>{isLoading ? 'Analyzing Profile...' : 'Refresh Recommendations'}</span>
@@ -56,66 +56,74 @@ export const CareerDiscoveryView: React.FC<CareerDiscoveryViewProps> = ({
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl border border-red-300 dark:border-red-900/70 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-200 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+        <div className="p-4 rounded-xl border border-red-500/40 bg-red-950/40 text-red-200 text-sm flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-400" />
           <p>{error}</p>
         </div>
       )}
 
       {isLoading ? (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {[1, 2, 3].map((n) => (
             <div
               key={n}
-              className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1526] animate-pulse space-y-4"
+              className="p-6 rounded-2xl border border-white/10 bg-[#081024]/85 backdrop-blur-xl animate-pulse space-y-4"
             >
-              <div className="h-5 w-2/3 bg-slate-200 dark:bg-slate-800 rounded" />
-              <div className="h-16 w-full bg-slate-200 dark:bg-slate-800 rounded" />
-              <div className="h-24 w-full bg-slate-200 dark:bg-slate-800 rounded" />
+              <div className="h-5 w-2/3 bg-white/10 rounded-lg" />
+              <div className="h-16 w-full bg-white/10 rounded-lg" />
+              <div className="h-28 w-full bg-white/10 rounded-lg" />
             </div>
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {recommendations.map((rec, index) => {
             const isSelected = profile.targetRole.toLowerCase() === rec.roleTitle.toLowerCase();
             return (
               <div
                 key={rec.id}
-                className={`p-6 rounded-xl border flex flex-col justify-between transition-colors ${
+                className={`p-6 rounded-2xl border flex flex-col justify-between transition-all relative overflow-hidden backdrop-blur-xl ${
                   isSelected
-                    ? 'border-blue-600 bg-blue-50/40 dark:bg-blue-950/20'
-                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1526]'
+                    ? 'border-cyan-400/60 bg-[#091530]/95 shadow-xl shadow-cyan-500/10'
+                    : 'border-white/10 bg-[#081024]/85 hover:border-white/20 hover:bg-[#091328]/90'
                 }`}
               >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                    <span className="font-mono tabular-nums">0{index + 1}. Track</span>
-                    {isSelected && <span className="text-blue-600 dark:text-blue-400 font-semibold">Active Target</span>}
+                {isSelected && (
+                  <div className="pointer-events-none absolute -right-12 -top-12 w-32 h-32 bg-cyan-400/15 rounded-full blur-2xl" />
+                )}
+
+                <div className="space-y-4 relative z-10">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-mono text-cyan-300 font-semibold tabular-nums">0{index + 1}. TRACK</span>
+                    {isSelected && (
+                      <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-semibold text-[11px] tracking-wide">
+                        Active Target Role
+                      </span>
+                    )}
                   </div>
 
-                  <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white leading-snug">
+                  <h2 className="font-display text-xl font-bold text-white leading-snug">
                     {rec.roleTitle}
                   </h2>
 
-                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{rec.matchRationale}</p>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{rec.matchRationale}</p>
 
-                  <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3 text-xs">
+                  <div className="pt-4 border-t border-white/10 space-y-3.5 text-xs">
                     <div>
-                      <p className="font-semibold text-slate-800 dark:text-slate-200 mb-1">Core Skills to Build</p>
-                      <p className="text-slate-600 dark:text-slate-400">{rec.coreSkills.join(' · ')}</p>
+                      <p className="font-semibold text-cyan-300 mb-1">Core Skills to Build</p>
+                      <p className="text-slate-300 leading-relaxed">{rec.coreSkills.join(' · ')}</p>
                     </div>
                     <div>
-                      <p className="font-semibold text-slate-800 dark:text-slate-200 mb-1">Entry-Level Titles</p>
-                      <p className="text-slate-600 dark:text-slate-400">{rec.typicalEntryRoles.join(' · ')}</p>
+                      <p className="font-semibold text-cyan-300 mb-1">Entry-Level Titles</p>
+                      <p className="text-slate-300 leading-relaxed">{rec.typicalEntryRoles.join(' · ')}</p>
                     </div>
                     <div>
-                      <p className="font-semibold text-slate-800 dark:text-slate-200 mb-1">Day-to-Day Scope</p>
-                      <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{rec.dayInLifeSummary}</p>
+                      <p className="font-semibold text-cyan-300 mb-1">Day-to-Day Scope</p>
+                      <p className="text-slate-300 leading-relaxed">{rec.dayInLifeSummary}</p>
                     </div>
                     <div>
-                      <p className="font-semibold text-slate-800 dark:text-slate-200 mb-1">First Milestone</p>
-                      <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{rec.firstMilestone}</p>
+                      <p className="font-semibold text-cyan-300 mb-1">First Milestone</p>
+                      <p className="text-slate-300 leading-relaxed">{rec.firstMilestone}</p>
                     </div>
                   </div>
                 </div>
@@ -123,14 +131,14 @@ export const CareerDiscoveryView: React.FC<CareerDiscoveryViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectTargetRole(rec.roleTitle)}
-                  className={`mt-6 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
+                  className={`mt-6 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all relative z-10 ${
                     isSelected
-                      ? 'bg-blue-600 text-white'
-                      : 'border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white shadow-md shadow-cyan-500/20'
+                      : 'border border-white/15 bg-white/5 text-slate-200 hover:text-white hover:bg-white/10 hover:border-white/25'
                   }`}
                 >
-                  {isSelected && <Check className="w-4 h-4" />}
-                  <span>{isSelected ? 'Selected as Target Role' : 'Set as Target Role'}</span>
+                  {isSelected && <Check className="w-4 h-4 text-cyan-200" />}
+                  <span>{isSelected ? 'Active Target Role' : 'Set as Target Role'}</span>
                 </button>
               </div>
             );

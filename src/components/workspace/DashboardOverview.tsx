@@ -86,154 +86,186 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       )}
 
       {/* Personalized Welcome Header with Actual Profile Photo & Student Identity */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-6 border-b border-slate-200 dark:border-slate-800">
-        <div className="flex items-start sm:items-center gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 p-6 rounded-2xl border border-white/10 bg-[#081024]/85 backdrop-blur-xl shadow-xl relative overflow-hidden">
+        {/* Subtle glow accent in card header */}
+        <div className="pointer-events-none absolute -right-20 -top-20 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl" />
+        
+        <div className="flex items-start sm:items-center gap-4 relative z-10">
           {workspace.profile.photoURL && !imgFailed ? (
             <img
               src={workspace.profile.photoURL}
               alt={displayName}
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
-              className="w-14 h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+              className="w-16 h-16 rounded-2xl object-cover border-2 border-cyan-400/30 shadow-lg shadow-cyan-500/10 shrink-0"
             />
           ) : (
-            <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-600/20 to-violet-600/20 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0">
-              <span className="font-display text-base font-bold text-blue-700 dark:text-cyan-300">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 via-blue-600/30 to-violet-600/20 border border-cyan-400/30 flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/10">
+              <span className="font-display text-lg font-bold text-cyan-200">
                 {(workspace.profile.name || workspace.profile.email || 'CN').slice(0, 2).toUpperCase()}
               </span>
             </div>
           )}
 
           <div>
-            <p className="text-xs font-medium text-blue-600 dark:text-blue-400 mb-1">
-              {displayEducation} · {displayYear} · {displayCollege} ({displayBranch})
-            </p>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-cyan-400 mb-1">
+              <span>{displayEducation}</span>
+              <span className="text-slate-600">·</span>
+              <span>{displayYear}</span>
+              <span className="text-slate-600">·</span>
+              <span>{displayCollege} ({displayBranch})</span>
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               {workspace.profile.name.trim() ? `Welcome back, ${displayName}` : 'Welcome to CareerNova AI'}
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Dream career: <span className="font-medium text-slate-900 dark:text-slate-200">{displayTarget}</span> · Age/DOB:{' '}
-              <span className="tabular-nums">{displayAge}</span> · Pace:{' '}
-              <span className="tabular-nums">{displayDailyTime}</span>
+            <p className="text-xs sm:text-sm text-slate-300 mt-1 flex flex-wrap items-center gap-2">
+              <span>Target Role: <strong className="text-cyan-200 font-semibold">{displayTarget}</strong></span>
+              <span className="text-slate-600">·</span>
+              <span>Age/DOB: <span className="tabular-nums font-mono text-slate-300">{displayAge}</span></span>
+              <span className="text-slate-600">·</span>
+              <span>Daily Pace: <span className="tabular-nums font-mono text-slate-300">{displayDailyTime}</span></span>
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 relative z-10">
           <button
             type="button"
             onClick={() => onNavigate('agent')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white text-xs sm:text-sm font-semibold hover:opacity-95 shadow-md shadow-cyan-500/20 transition-all whitespace-nowrap"
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="w-4 h-4 text-cyan-200" />
             <span>Ask AI Career Agent</span>
           </button>
           <button
             type="button"
             onClick={() => onNavigate('roadmap')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 text-xs sm:text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap"
           >
             <span>View Full Roadmap</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 text-slate-400" />
           </button>
         </div>
       </div>
 
-      {/* 4 Real Career Readiness Metrics (Zero Fake Numbers) */}
+      {/* 4 Real Career Readiness Metrics (Zero Fake Numbers) with Glowing Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1526]">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Roadmap Completion</p>
-          <div className="flex items-baseline justify-between mt-2">
-            <p className="font-mono text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">
-              {metrics.completedTasks} / {metrics.totalTasks}
+        {/* Metric 1 */}
+        <div className="p-5 rounded-2xl border border-white/10 bg-[#081024]/85 backdrop-blur-xl shadow-lg relative overflow-hidden group hover:border-cyan-500/40 transition-all">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Roadmap Progress</span>
+            <div className="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+              <Compass className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="flex items-baseline justify-between mt-3">
+            <p className="font-mono text-2xl font-bold text-white tabular-nums">
+              {metrics.completedTasks} <span className="text-sm font-normal text-slate-400">/ {metrics.totalTasks}</span>
             </p>
-            <span className="font-mono text-xs text-blue-600 dark:text-blue-400 tabular-nums">
+            <span className="font-mono text-xs font-bold text-cyan-400 tabular-nums">
               {metrics.roadmapCompletionPct}%
             </span>
           </div>
-          <div className="mt-3 h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div className="mt-3.5 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
             <div
-              className="h-full bg-blue-600 transition-transform duration-200 origin-left"
+              className="h-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-transform duration-300 origin-left"
               style={{ transform: `scaleX(${metrics.totalTasks > 0 ? metrics.completedTasks / metrics.totalTasks : 0})` }}
             />
           </div>
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1526]">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Skill Readiness Coverage</p>
-          <div className="flex items-baseline justify-between mt-2">
-            <p className="font-mono text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">
+        {/* Metric 2 */}
+        <div className="p-5 rounded-2xl border border-white/10 bg-[#081024]/85 backdrop-blur-xl shadow-lg relative overflow-hidden group hover:border-cyan-500/40 transition-all">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Skill Coverage</span>
+            <div className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+              <Sparkles className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="flex items-baseline justify-between mt-3">
+            <p className="font-mono text-2xl font-bold text-white tabular-nums">
               {metrics.skillCoveragePct}%
             </p>
-            <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-              {workspace.profile.currentSkills.length} listed
+            <span className="text-xs font-medium text-slate-400 tabular-nums">
+              {workspace.profile.currentSkills.length} verified
             </span>
           </div>
-          <div className="mt-3 h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div className="mt-3.5 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
             <div
-              className="h-full bg-cyan-500 transition-transform duration-200 origin-left"
+              className="h-full bg-gradient-to-r from-cyan-400 to-teal-400 transition-transform duration-300 origin-left"
               style={{ transform: `scaleX(${metrics.skillCoveragePct / 100})` }}
             />
           </div>
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1526]">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Project Milestones</p>
-          <div className="flex items-baseline justify-between mt-2">
-            <p className="font-mono text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">
-              {metrics.completedMilestones} / {metrics.totalMilestones}
+        {/* Metric 3 */}
+        <div className="p-5 rounded-2xl border border-white/10 bg-[#081024]/85 backdrop-blur-xl shadow-lg relative overflow-hidden group hover:border-violet-500/40 transition-all">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Project Milestones</span>
+            <div className="w-8 h-8 rounded-lg bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400">
+              <FolderKanban className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="flex items-baseline justify-between mt-3">
+            <p className="font-mono text-2xl font-bold text-white tabular-nums">
+              {metrics.completedMilestones} <span className="text-sm font-normal text-slate-400">/ {metrics.totalMilestones}</span>
             </p>
-            <span className="font-mono text-xs text-violet-600 dark:text-violet-400 tabular-nums">
+            <span className="font-mono text-xs font-bold text-violet-300 tabular-nums">
               {metrics.shippedProjectsCount} shipped
             </span>
           </div>
-          <div className="mt-3 h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div className="mt-3.5 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
             <div
-              className="h-full bg-violet-500 transition-transform duration-200 origin-left"
+              className="h-full bg-gradient-to-r from-violet-500 to-fuchsia-400 transition-transform duration-300 origin-left"
               style={{ transform: `scaleX(${metrics.projectMilestonePct / 100})` }}
             />
           </div>
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1526]">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Learning Streak & Activity</p>
-          <div className="flex items-baseline justify-between mt-2">
-            <p className="font-mono text-2xl font-semibold text-slate-900 dark:text-white tabular-nums inline-flex items-center gap-1.5">
-              <Flame className="w-5 h-5 text-amber-500" />
+        {/* Metric 4 */}
+        <div className="p-5 rounded-2xl border border-white/10 bg-[#081024]/85 backdrop-blur-xl shadow-lg relative overflow-hidden group hover:border-amber-500/40 transition-all">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Study Streak & Ops</span>
+            <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+              <Flame className="w-4 h-4 text-amber-400" />
+            </div>
+          </div>
+          <div className="flex items-baseline justify-between mt-3">
+            <p className="font-mono text-2xl font-bold text-white tabular-nums inline-flex items-center gap-1.5">
               <span>{metrics.learningStreakDays}d</span>
             </p>
-            <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+            <span className="text-xs font-medium text-slate-400 tabular-nums">
               {metrics.completedModules}/{metrics.totalModules} modules
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-2.5 tabular-nums">
-            {metrics.appliedOpportunitiesCount} applied · {metrics.savedOpportunitiesCount} saved opps
+          <p className="text-xs text-slate-400 mt-3 tabular-nums">
+            {metrics.appliedOpportunitiesCount} applied · {metrics.savedOpportunitiesCount} saved tracks
           </p>
         </div>
       </div>
 
       {/* Category Progress Chart + Weekly Goals */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1526] p-6 space-y-4">
+        <div className="lg:col-span-7 rounded-2xl border border-white/10 bg-[#081024]/85 backdrop-blur-xl p-6 shadow-xl space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
+              <h2 className="font-display text-lg font-bold text-white">
                 Skill & Domain Progress Breakdown
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-400 mt-0.5">
                 Computed directly from your saved roadmap tasks across Fundamentals, Projects, Interview, and Portfolio
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('roadmap')}
-              className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
+              className="text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-colors whitespace-nowrap"
             >
-              Open Roadmap
+              Open Roadmap →
             </button>
           </div>
 
-          <div className="space-y-3 pt-1">
+          <div className="space-y-3.5 pt-1">
             {metrics.categoryBreakdown.map((item) => {
               const ratio = item.total > 0 ? item.completed / item.total : 0;
               const pct = Math.round(ratio * 100);
@@ -244,17 +276,17 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                   onClick={() => onNavigate('roadmap')}
                   className="w-full text-left group"
                 >
-                  <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="font-medium text-slate-700 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-cyan-300 transition-colors">
+                  <div className="flex items-center justify-between text-xs mb-1.5">
+                    <span className="font-semibold text-slate-200 group-hover:text-cyan-300 transition-colors">
                       {item.category}
                     </span>
-                    <span className="font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-                      {item.completed}/{item.total} ({pct}%)
+                    <span className="font-mono text-slate-400 tabular-nums">
+                      {item.completed} / {item.total} ({pct}%)
                     </span>
                   </div>
-                  <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-cyan-500 via-blue-500 to-violet-500 transition-transform duration-300 origin-left"
+                      className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 transition-transform duration-300 origin-left"
                       style={{ transform: `scaleX(${ratio})` }}
                     />
                   </div>
@@ -264,23 +296,23 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1526] p-6 space-y-4">
+        <div className="lg:col-span-5 rounded-2xl border border-white/10 bg-[#081024]/85 backdrop-blur-xl p-6 shadow-xl space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white inline-flex items-center gap-2">
-              <CalendarCheck className="w-4 h-4 text-blue-500" />
+            <h2 className="font-display text-lg font-bold text-white inline-flex items-center gap-2">
+              <CalendarCheck className="w-4 h-4 text-cyan-400" />
               <span>Weekly Focus & Schedule</span>
             </h2>
             <button
               type="button"
               onClick={() => onNavigate('learn')}
-              className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
+              className="text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-colors whitespace-nowrap"
             >
-              Study Planner
+              Study Planner →
             </button>
           </div>
 
           {weeklyGoals.length === 0 ? (
-            <div className="py-5 text-xs text-slate-500 dark:text-slate-400">
+            <div className="py-5 text-xs text-slate-400">
               No weekly goals generated yet. Complete your roadmap or open Learn &amp; Upskill to create a personalized
               weekly plan.
             </div>
@@ -289,7 +321,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               {weeklyGoals.map((goal, idx) => (
                 <li
                   key={idx}
-                  className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 leading-relaxed"
+                  className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-200 leading-relaxed hover:border-white/20 transition-colors"
                 >
                   {goal}
                 </li>
@@ -298,9 +330,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           )}
 
           {workspace.recommendations.length > 0 && (
-            <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
-              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">AI Career Fit Top Track</p>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <div className="pt-3 border-t border-white/10">
+              <p className="text-xs font-semibold text-cyan-300 mb-1">AI Career Fit Top Track</p>
+              <p className="text-xs text-slate-300 leading-relaxed">
                 {workspace.recommendations[0].roleTitle} — {workspace.recommendations[0].firstMilestone}
               </p>
             </div>
@@ -310,74 +342,74 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
       {/* Main Split: Daily Tasks + Active Project & Opportunities */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1526] p-6">
+        <div className="lg:col-span-7 rounded-2xl border border-white/10 bg-[#081024]/85 backdrop-blur-xl p-6 shadow-xl">
           <div className="flex items-center justify-between gap-4 mb-5">
             <div>
-              <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
+              <h2 className="font-display text-lg font-bold text-white">
                 Daily Tasks &amp; Next Priorities
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+              <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
                 {remainingTasks.length} roadmap tasks remaining
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('roadmap')}
-              className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
+              className="text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-colors whitespace-nowrap"
             >
-              Manage all
+              Manage all →
             </button>
           </div>
 
           {allTasks.length === 0 ? (
-            <div className="py-10 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-lg space-y-2">
-              <p className="text-sm font-medium text-slate-900 dark:text-white">No career roadmap generated yet.</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+            <div className="py-10 text-center border border-dashed border-white/15 rounded-xl space-y-2">
+              <p className="text-sm font-semibold text-white">No career roadmap generated yet.</p>
+              <p className="text-xs text-slate-400">
                 Complete your profile and generate an adaptive roadmap tailored to your dream career.
               </p>
               <button
                 type="button"
                 onClick={() => onNavigate('roadmap')}
-                className="mt-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700"
+                className="mt-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-semibold hover:from-blue-500 hover:to-indigo-500 shadow-md"
               >
                 Go to Career Roadmap
               </button>
             </div>
           ) : remainingTasks.length === 0 ? (
-            <div className="py-10 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-lg">
-              <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
-              <p className="text-sm font-medium text-slate-900 dark:text-white">
+            <div className="py-10 text-center border border-dashed border-emerald-500/30 bg-emerald-950/20 rounded-xl">
+              <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto mb-2" />
+              <p className="text-sm font-semibold text-white">
                 All current roadmap tasks are completed.
               </p>
               <button
                 type="button"
                 onClick={() => onNavigate('roadmap')}
-                className="mt-3 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                className="mt-3 text-xs font-semibold text-cyan-400 hover:underline"
               >
-                Adapt next horizon in Career Roadmap
+                Adapt next horizon in Career Roadmap →
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-slate-200 dark:divide-slate-800">
+            <div className="divide-y divide-white/10">
               {remainingTasks.slice(0, 5).map(({ phaseId, phaseTitle, task }) => (
                 <div key={task.id} className="py-3.5 first:pt-0 last:pb-0 flex items-start gap-3">
                   <button
                     type="button"
                     onClick={() => onCycleTaskStatus(phaseId, task.id)}
                     aria-label={`Update status for ${task.title}`}
-                    className="mt-0.5 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shrink-0"
+                    className="mt-0.5 text-slate-400 hover:text-cyan-400 transition-colors shrink-0"
                   >
                     {task.status === 'in_progress' ? (
-                      <Clock className="w-5 h-5 text-amber-500" />
+                      <Clock className="w-5 h-5 text-amber-400" />
                     ) : (
-                      <Circle className="w-5 h-5" />
+                      <Circle className="w-5 h-5 text-slate-500" />
                     )}
                   </button>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-slate-900 dark:text-white">{task.title}</p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      {phaseTitle} · {task.category} · <span className="tabular-nums">{task.estimatedHours}h</span> ·{' '}
-                      <span className={task.status === 'in_progress' ? 'text-amber-600 dark:text-amber-400 font-medium' : ''}>
+                    <p className="text-sm font-semibold text-white">{task.title}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      {phaseTitle} · {task.category} · <span className="tabular-nums font-mono">{task.estimatedHours}h</span> ·{' '}
+                      <span className={task.status === 'in_progress' ? 'text-amber-400 font-semibold' : ''}>
                         {task.status === 'in_progress' ? 'In Progress' : 'To Do'}
                       </span>
                     </p>
@@ -390,30 +422,30 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
         <div className="lg:col-span-5 space-y-6">
           {/* Active Portfolio Project */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1526] p-6">
+          <div className="rounded-2xl border border-white/10 bg-[#081024]/85 backdrop-blur-xl p-6 shadow-xl">
             <div className="flex items-center justify-between gap-4 mb-4">
-              <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
+              <h2 className="font-display text-lg font-bold text-white">
                 Current Portfolio Build
               </h2>
               <button
                 type="button"
                 onClick={() => onNavigate('projects')}
-                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
+                className="text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-colors whitespace-nowrap"
               >
-                Open studio
+                Open studio →
               </button>
             </div>
 
             {workspace.projects.length === 0 ? (
               <div className="py-6 text-center">
                 <FolderKanban className="w-7 h-7 text-slate-400 mx-auto mb-2" />
-                <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                <p className="text-sm font-semibold text-slate-200">
                   No project blueprints saved yet
                 </p>
                 <button
                   type="button"
                   onClick={() => onNavigate('projects')}
-                  className="mt-3 px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700"
+                  className="mt-3 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-semibold hover:from-blue-500 hover:to-indigo-500 shadow-md"
                 >
                   Build or Log a Project
                 </button>
@@ -425,26 +457,29 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 const totalMs = featured.milestones.length;
                 return (
                   <div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {featured.difficulty} ·{' '}
-                      {featured.status === 'shipped'
-                        ? 'Shipped'
-                        : featured.status === 'building'
-                          ? 'In Progress'
-                          : 'Planned'}
-                    </p>
-                    <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white mt-1">
+                    <div className="flex items-center gap-2 text-xs text-slate-400">
+                      <span>{featured.difficulty}</span>
+                      <span>·</span>
+                      <span className="text-cyan-300 font-medium">
+                        {featured.status === 'shipped'
+                          ? 'Shipped'
+                          : featured.status === 'building'
+                            ? 'In Progress'
+                            : 'Planned'}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-base font-bold text-white mt-1">
                       {featured.title}
                     </h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                    <p className="text-xs text-slate-300 mt-2 leading-relaxed">
                       {featured.problemStatement}
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-3">
-                      Stack: {featured.techStack.join(' · ')}
+                    <p className="text-xs text-slate-400 mt-3">
+                      Stack: <span className="text-slate-300">{featured.techStack.join(' · ')}</span>
                     </p>
-                    <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
-                      <span className="text-slate-500 dark:text-slate-400">Milestones completed</span>
-                      <span className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums">
+                    <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+                      <span className="text-slate-400">Milestones completed</span>
+                      <span className="font-mono font-semibold text-cyan-300 tabular-nums">
                         {doneMs} / {totalMs}
                       </span>
                     </div>
@@ -455,53 +490,53 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </div>
 
           {/* Student Skills & Quick Shortcuts */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1526] p-6">
-            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white mb-2">
+          <div className="rounded-2xl border border-white/10 bg-[#081024]/85 backdrop-blur-xl p-6 shadow-xl">
+            <h2 className="font-display text-base font-bold text-white mb-2">
               Verified Student Snapshot
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-2">
+            <p className="text-xs text-slate-300 leading-relaxed mb-2">
               Skills:{' '}
               {workspace.profile.currentSkills.length > 0
                 ? workspace.profile.currentSkills.join(' · ')
                 : 'Not provided'}
             </p>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-              Tracked opportunities: <span className="tabular-nums">{trackedOpps.length}</span> · Saved:{' '}
-              <span className="tabular-nums">{workspace.savedOpportunityIds.length}</span>
+            <p className="text-xs text-slate-400 leading-relaxed mb-4">
+              Tracked opportunities: <span className="tabular-nums font-mono text-cyan-300">{trackedOpps.length}</span> · Saved:{' '}
+              <span className="tabular-nums font-mono text-cyan-300">{workspace.savedOpportunityIds.length}</span>
             </p>
-            <div className="divide-y divide-slate-200 dark:divide-slate-800">
+            <div className="divide-y divide-white/10">
               <button
                 type="button"
                 onClick={() => onNavigate('discovery')}
-                className="w-full py-2.5 first:pt-0 flex items-center justify-between text-left hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                className="w-full py-2.5 first:pt-0 flex items-center justify-between text-left hover:text-cyan-300 transition-colors group"
               >
-                <span className="inline-flex items-center gap-2.5 text-sm font-medium">
-                  <Compass className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <span className="inline-flex items-center gap-2.5 text-sm font-medium text-slate-200 group-hover:text-cyan-300">
+                  <Compass className="w-4 h-4 text-cyan-400" />
                   <span>Compare Recommended Career Paths</span>
                 </span>
-                <ArrowRight className="w-4 h-4 text-slate-400" />
+                <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all" />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('learn')}
-                className="w-full py-2.5 flex items-center justify-between text-left hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                className="w-full py-2.5 flex items-center justify-between text-left hover:text-cyan-300 transition-colors group"
               >
-                <span className="inline-flex items-center gap-2.5 text-sm font-medium">
-                  <BookOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <span className="inline-flex items-center gap-2.5 text-sm font-medium text-slate-200 group-hover:text-cyan-300">
+                  <BookOpen className="w-4 h-4 text-cyan-400" />
                   <span>Open Study Planner &amp; Lessons</span>
                 </span>
-                <ArrowRight className="w-4 h-4 text-slate-400" />
+                <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all" />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('resume')}
-                className="w-full py-2.5 last:pb-0 flex items-center justify-between text-left hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                className="w-full py-2.5 last:pb-0 flex items-center justify-between text-left hover:text-cyan-300 transition-colors group"
               >
-                <span className="inline-flex items-center gap-2.5 text-sm font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <span className="inline-flex items-center gap-2.5 text-sm font-medium text-slate-200 group-hover:text-cyan-300">
+                  <CheckCircle2 className="w-4 h-4 text-cyan-400" />
                   <span>ATS Review &amp; Resume PDF Export</span>
                 </span>
-                <ArrowRight className="w-4 h-4 text-slate-400" />
+                <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all" />
               </button>
             </div>
           </div>

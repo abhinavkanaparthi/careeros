@@ -12,6 +12,9 @@ import {
   Plus,
   Trash2,
   X,
+  Code2,
+  Terminal,
+  ExternalLink,
 } from 'lucide-react';
 import { ProjectBlueprint, StudentProfile } from '../../types/career';
 import { generateProjectBlueprints } from '../../services/api';
@@ -146,165 +149,192 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+      {/* Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-white/10">
         <div>
-          <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-cyan-400/90 font-medium">
+              Portfolio Studio
+            </span>
+            <span className="text-slate-600">·</span>
+            <span className="text-[11px] text-slate-400">
+              {projects.length} {projects.length === 1 ? 'Project' : 'Projects'} in Catalog
+            </span>
+          </div>
+          <h1 className="font-display text-2xl font-bold text-white tracking-tight">
             AI Project Studio &amp; Portfolio
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Structured engineering blueprints tailored to {formatProfileField(profile.branch)} &amp;{' '}
-            {formatProfileField(profile.targetRole)}, with custom project logging and milestone tracking.
+          <p className="text-sm text-slate-400 mt-1 max-w-2xl leading-relaxed">
+            Engineering blueprints tailored to <span className="text-slate-200">{formatProfileField(profile.branch)}</span> &amp;{' '}
+            <span className="text-slate-200">{formatProfileField(profile.targetRole)}</span> with milestone tracking, architecture specs, and instant resume bullets.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setShowCustomForm((v) => !v)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm font-medium text-slate-200 hover:bg-white/[0.08] hover:border-cyan-500/30 transition-all whitespace-nowrap shrink-0 shadow-sm"
         >
-          {showCustomForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+          {showCustomForm ? <X className="w-4 h-4 text-slate-400" /> : <Plus className="w-4 h-4 text-cyan-400" />}
           <span>{showCustomForm ? 'Close Custom Form' : 'Add Custom Project'}</span>
         </button>
       </div>
 
+      {/* Custom Project Form */}
       {showCustomForm && (
         <form
           onSubmit={handleAddCustomProject}
-          className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1526] space-y-4"
+          className="p-5 sm:p-6 rounded-2xl border border-cyan-500/30 bg-gradient-to-b from-[#0B1528] to-[#060B18] shadow-xl shadow-cyan-950/20 backdrop-blur-xl space-y-4"
         >
-          <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
-            Add Existing or Custom Project
-          </h2>
+          <div className="flex items-center gap-2 pb-2 border-b border-white/10">
+            <Code2 className="w-4 h-4 text-cyan-400" />
+            <h2 className="font-display text-base font-semibold text-white">
+              Log Custom Portfolio Project
+            </h2>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
               type="text"
               required
               value={customTitle}
               onChange={(e) => setCustomTitle(e.target.value)}
-              placeholder="Project Title (e.g., Campus Bus Live Tracker)"
-              className="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm"
+              placeholder="Project Title (e.g., Campus Transit Live Route Engine)"
+              className="px-3.5 py-2.5 rounded-xl border border-white/10 bg-slate-900/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50"
             />
             <input
               type="text"
               value={customStack}
               onChange={(e) => setCustomStack(e.target.value)}
-              placeholder="Tech stack (comma-separated, e.g., React, Node.js, PostgreSQL)"
-              className="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm"
+              placeholder="Tech stack (e.g., React, TypeScript, FastAPI, PostgreSQL)"
+              className="px-3.5 py-2.5 rounded-xl border border-white/10 bg-slate-900/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50"
             />
             <select
               value={customDifficulty}
               onChange={(e) => setCustomDifficulty(e.target.value as ProjectBlueprint['difficulty'])}
               aria-label="Project Difficulty"
-              className="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm"
+              className="px-3.5 py-2.5 rounded-xl border border-white/10 bg-slate-900/90 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/50"
             >
-              <option value="Starter">Starter</option>
-              <option value="Intermediate">Intermediate</option>
-              <option value="Capstone">Capstone</option>
+              <option value="Starter">Starter (Proof-of-Concept)</option>
+              <option value="Intermediate">Intermediate (Full-Stack Feature)</option>
+              <option value="Capstone">Capstone (Production Grade)</option>
             </select>
             <select
               value={customStatus}
               onChange={(e) => setCustomStatus(e.target.value as ProjectBlueprint['status'])}
               aria-label="Project Status"
-              className="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm"
+              className="px-3.5 py-2.5 rounded-xl border border-white/10 bg-slate-900/90 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/50"
             >
-              <option value="planned">Planned</option>
-              <option value="building">In Progress</option>
-              <option value="shipped">Shipped</option>
+              <option value="planned">Status: Planned</option>
+              <option value="building">Status: In Progress</option>
+              <option value="shipped">Status: Shipped / Deployed</option>
             </select>
           </div>
           <textarea
             rows={2}
             value={customProblem}
             onChange={(e) => setCustomProblem(e.target.value)}
-            placeholder="What problem does this project solve?"
-            className="w-full px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm"
+            placeholder="Problem statement: What user pain point or technical challenge does this solve?"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-slate-900/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50"
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
               type="text"
               value={customObjectives}
               onChange={(e) => setCustomObjectives(e.target.value)}
-              placeholder="Objectives (comma-separated)"
-              className="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm"
+              placeholder="Core objectives (comma-separated, e.g. Sub-50ms latency, OAuth2 auth)"
+              className="px-3.5 py-2.5 rounded-xl border border-white/10 bg-slate-900/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
             />
             <input
               type="text"
               value={customOutcome}
               onChange={(e) => setCustomOutcome(e.target.value)}
-              placeholder="Expected outcome"
-              className="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm"
+              placeholder="Expected measurable outcome (e.g. Deployed app with 99.9% uptime)"
+              className="px-3.5 py-2.5 rounded-xl border border-white/10 bg-slate-900/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
             />
           </div>
-          <div className="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
+          <div className="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center pt-2">
             <input
               type="url"
               value={customRepo}
               onChange={(e) => setCustomRepo(e.target.value)}
-              placeholder="Optional GitHub repository URL"
-              className="flex-1 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm"
+              placeholder="Optional GitHub repo URL (https://github.com/...)"
+              className="flex-1 px-3.5 py-2.5 rounded-xl border border-white/10 bg-slate-900/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50"
             />
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 whitespace-nowrap"
+              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white text-sm font-semibold transition-all shadow-md shadow-blue-500/20 whitespace-nowrap"
             >
-              Save Project
+              Save to Catalog
             </button>
           </div>
         </form>
       )}
 
+      {/* AI Recommendation Bar */}
       <form
         onSubmit={handleGenerate}
-        className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1526] flex flex-col sm:flex-row gap-3"
+        className="p-4 sm:p-5 rounded-2xl border border-white/10 bg-gradient-to-b from-[#0B1528]/80 to-[#060B18]/90 backdrop-blur-xl flex flex-col sm:flex-row gap-3 shadow-lg"
       >
-        <input
-          type="text"
-          value={customPrompt}
-          onChange={(e) => setCustomPrompt(e.target.value)}
-          placeholder="Optional project theme (e.g., CLI developer tool, healthcare triage web app, SQL query analyzer)"
-          className="flex-1 px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
+        <div className="relative flex-1">
+          <Terminal className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={customPrompt}
+            onChange={(e) => setCustomPrompt(e.target.value)}
+            placeholder="Focus area (e.g. Distributed database engine, medical imaging classifier, fintech reconciliation)"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-white/10 bg-slate-900/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all"
+          />
+        </div>
         <button
           type="submit"
           disabled={isGenerating || !profileReady}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white text-sm font-semibold disabled:opacity-50 transition-all shadow-lg shadow-blue-500/20 whitespace-nowrap shrink-0"
         >
           {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-          <span>{isGenerating ? 'Designing Blueprints...' : 'Recommend 3 Projects'}</span>
+          <span>{isGenerating ? 'Designing Blueprints...' : 'Recommend 3 Blueprints'}</span>
         </button>
       </form>
 
       {error && (
-        <div className="p-4 rounded-xl border border-red-300 dark:border-red-900/70 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-200 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+        <div className="p-4 rounded-xl border border-red-500/30 bg-red-950/40 text-red-200 text-sm flex items-start gap-3 backdrop-blur-sm">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-400" />
           <p>{error}</p>
         </div>
       )}
 
       {projects.length === 0 ? (
-        <div className="p-12 text-center rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D1526]">
-          <FolderPlus className="w-9 h-9 text-slate-400 mx-auto mb-3" />
-          <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">No project blueprints yet</h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Recommend starter, intermediate, and capstone specs tailored to {formatProfileField(profile.targetRole)} or
-            add your own.
+        <div className="p-12 text-center rounded-2xl border border-dashed border-white/15 bg-[#0B1528]/40 backdrop-blur-sm">
+          <FolderPlus className="w-10 h-10 text-slate-500 mx-auto mb-3" />
+          <h2 className="font-display text-lg font-semibold text-white">No project blueprints yet</h2>
+          <p className="text-sm text-slate-400 mt-1 max-w-md mx-auto">
+            Generate curated starter, intermediate, and capstone blueprints tailored to {formatProfileField(profile.targetRole)} or add your own build logs.
           </p>
         </div>
       ) : (
         <div className="space-y-5">
           {projects.map((project) => {
             const doneCount = project.milestones.filter((m) => m.completed).length;
+            const difficultyColor =
+              project.difficulty === 'Starter'
+                ? 'text-cyan-400'
+                : project.difficulty === 'Intermediate'
+                ? 'text-blue-400'
+                : 'text-purple-400';
+
             return (
               <article
                 key={project.id}
-                className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1526] space-y-5"
+                className="p-6 rounded-2xl border border-white/10 bg-gradient-to-b from-[#0B1528]/80 to-[#060B18]/90 backdrop-blur-xl shadow-lg space-y-5 hover:border-white/20 transition-all"
               >
+                {/* Project Header Bar */}
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                   <div>
-                    <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                      {project.difficulty} · {project.techStack.join(' · ')}
-                    </p>
-                    <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-white mt-1">
+                    <div className="flex items-center gap-2 text-xs font-mono">
+                      <span className={`font-semibold ${difficultyColor}`}>{project.difficulty}</span>
+                      <span className="text-slate-600">·</span>
+                      <span className="text-slate-400 truncate max-w-md">{project.techStack.join(' · ')}</span>
+                    </div>
+                    <h2 className="font-display text-xl font-bold text-white mt-1">
                       {project.title}
                     </h2>
                   </div>
@@ -319,7 +349,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
                           status: e.target.value as ProjectBlueprint['status'],
                         })
                       }
-                      className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-medium text-slate-800 dark:text-slate-200"
+                      className="px-3 py-1.5 rounded-lg border border-white/10 bg-slate-900/90 text-xs font-medium text-slate-200 focus:outline-none focus:border-cyan-500/40"
                     >
                       <option value="planned">Planned</option>
                       <option value="building">In Progress</option>
@@ -329,12 +359,12 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => pushToResume(project)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 bg-white/[0.04] text-xs font-medium text-slate-200 hover:bg-white/[0.08] hover:border-cyan-500/30 transition-colors whitespace-nowrap"
                     >
                       {pushedId === project.id ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-500" />
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
                       ) : (
-                        <FilePlus2 className="w-3.5 h-3.5" />
+                        <FilePlus2 className="w-3.5 h-3.5 text-cyan-400" />
                       )}
                       <span>{pushedId === project.id ? 'Added to Resume' : 'Add to Resume'}</span>
                     </button>
@@ -343,69 +373,90 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
                       type="button"
                       aria-label={`Delete ${project.title}`}
                       onClick={() => onDeleteProject(project.id)}
-                      className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-red-500 hover:border-red-300 transition-colors"
+                      className="p-1.5 rounded-lg border border-white/10 text-slate-400 hover:text-red-400 hover:border-red-500/30 transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
+                {/* Main Content Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 text-sm">
-                  <div className="space-y-3">
+                  {/* Left Column: Problem, Objectives, Outcome, Resume Bullet */}
+                  <div className="space-y-3.5">
                     <div>
-                      <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Problem Statement</p>
-                      <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{project.problemStatement}</p>
+                      <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold mb-1">
+                        Problem Statement
+                      </p>
+                      <p className="text-slate-300 text-xs leading-relaxed">{project.problemStatement}</p>
                     </div>
+
                     {project.objectives && project.objectives.length > 0 && (
                       <div>
-                        <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Objectives</p>
-                        <ul className="list-disc pl-4 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+                        <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold mb-1">
+                          Key Objectives
+                        </p>
+                        <ul className="list-disc pl-4 text-xs text-slate-300 space-y-1">
                           {project.objectives.map((obj, idx) => (
                             <li key={idx}>{obj}</li>
                           ))}
                         </ul>
                       </div>
                     )}
+
                     <div>
-                      <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Architecture</p>
-                      <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{project.architectureSummary}</p>
+                      <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold mb-1">
+                        Architecture Blueprint
+                      </p>
+                      <p className="text-slate-300 text-xs leading-relaxed">{project.architectureSummary}</p>
                     </div>
+
                     {project.requiredSkills && project.requiredSkills.length > 0 && (
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        <span className="font-semibold text-slate-700 dark:text-slate-300">Required Skills:</span>{' '}
+                      <p className="text-xs text-slate-400">
+                        <span className="font-semibold text-slate-300">Target Skills:</span>{' '}
                         {project.requiredSkills.join(' · ')}
                       </p>
                     )}
+
                     {project.expectedOutcome && (
                       <div>
-                        <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Expected Outcome</p>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{project.expectedOutcome}</p>
+                        <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold mb-1">
+                          Deliverable Outcome
+                        </p>
+                        <p className="text-xs text-slate-300 leading-relaxed">{project.expectedOutcome}</p>
                       </div>
                     )}
+
+                    {/* Resume Bullet Template */}
                     <div className="pt-2">
-                      <div className="flex items-center justify-between mb-1">
-                        <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">Resume Bullet Template</p>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <p className="text-[11px] font-mono uppercase tracking-wider text-cyan-400 font-semibold">
+                          ATS-Optimized Resume Bullet
+                        </p>
                         <button
                           type="button"
                           onClick={() => copyBullet(project.id, project.resumeBulletTemplate)}
-                          className="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                          className="inline-flex items-center gap-1 text-xs text-cyan-400 hover:text-cyan-300 transition-colors"
                         >
-                          {copiedId === project.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copiedId === project.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                           <span>{copiedId === project.id ? 'Copied' : 'Copy'}</span>
                         </button>
                       </div>
-                      <p className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
+                      <p className="p-3 rounded-xl bg-slate-900/80 border border-white/10 text-xs text-slate-200 leading-relaxed font-mono">
                         {project.resumeBulletTemplate}
                       </p>
                     </div>
                   </div>
 
+                  {/* Right Column: Milestones & Links */}
                   <div className="space-y-4">
                     <div>
-                      <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                        <span>Build Milestones</span>
-                        <span className="font-mono tabular-nums text-slate-500">
-                          {doneCount}/{project.milestones.length}
+                      <div className="flex items-center justify-between text-xs font-semibold text-slate-300 mb-2.5">
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                          Sprint Milestones
+                        </span>
+                        <span className="font-mono tabular-nums text-cyan-400 text-xs">
+                          {doneCount}/{project.milestones.length} completed
                         </span>
                       </div>
                       <div className="space-y-2">
@@ -414,16 +465,16 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
                             key={ms.id}
                             type="button"
                             onClick={() => toggleMilestone(project, ms.id)}
-                            className="w-full flex items-start gap-2.5 text-left p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900/60 transition-colors"
+                            className="w-full flex items-start gap-3 text-left p-2.5 rounded-xl border border-white/5 hover:border-white/15 bg-white/[0.02] hover:bg-white/[0.05] transition-all"
                           >
                             {ms.completed ? (
-                              <CheckSquare className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                              <CheckSquare className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                             ) : (
-                              <Square className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                              <Square className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
                             )}
                             <span
-                              className={`text-sm ${
-                                ms.completed ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-300'
+                              className={`text-xs ${
+                                ms.completed ? 'line-through text-slate-500' : 'text-slate-200'
                               }`}
                             >
                               {ms.label}
@@ -433,25 +484,26 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+                    {/* Repository & Demo Inputs */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-white/10">
                       <div>
-                        <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Repository URL</label>
+                        <label className="block text-xs text-slate-400 mb-1">GitHub Repository</label>
                         <input
                           type="url"
                           value={project.repoUrl || ''}
                           onChange={(e) => onUpdateProject({ ...project, repoUrl: e.target.value })}
                           placeholder="https://github.com/..."
-                          className="w-full px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
+                          className="w-full px-3 py-1.5 rounded-lg border border-white/10 bg-slate-900/80 text-xs text-slate-200 focus:outline-none focus:border-cyan-500/50"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Live Demo URL</label>
+                        <label className="block text-xs text-slate-400 mb-1">Live Demo / Deployment</label>
                         <input
                           type="url"
                           value={project.demoUrl || ''}
                           onChange={(e) => onUpdateProject({ ...project, demoUrl: e.target.value })}
                           placeholder="https://..."
-                          className="w-full px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
+                          className="w-full px-3 py-1.5 rounded-lg border border-white/10 bg-slate-900/80 text-xs text-slate-200 focus:outline-none focus:border-cyan-500/50"
                         />
                       </div>
                     </div>

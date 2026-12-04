@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, ShieldCheck, Compass, Layers, Target, FileText } from 'lucide-react';
+import { ArrowRight, Compass, Layers, Target, FileText, Sparkles, Shield, CheckCircle2, ChevronRight, Terminal, Trophy, FolderKanban } from 'lucide-react';
 
 interface LandingPageProps {
   isAuthenticated: boolean;
@@ -26,6 +26,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     : hasCompletedOnboarding
       ? onEnterWorkspace
       : onStartOnboarding;
+
   const primaryLabel = !isAuthenticated
     ? 'Sign In / Create Account'
     : hasCompletedOnboarding
@@ -33,18 +34,35 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       : 'Complete Onboarding';
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#070B14] dark:text-slate-100">
-      {/* Top Bar Contract: Strictly 3 zones separated by gap-8 */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/90 dark:bg-[#070B14]/90 backdrop-blur-md">
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#050814] dark:text-slate-100 selection:bg-blue-600/30">
+      {/* Ambient background glows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden opacity-40 dark:opacity-60"
+      >
+        <div className="absolute -top-32 left-1/4 w-[500px] h-[500px] rounded-full blur-[140px] bg-gradient-to-br from-cyan-500/20 to-blue-600/30" />
+        <div className="absolute top-[35%] -right-24 w-[450px] h-[450px] rounded-full blur-[140px] bg-gradient-to-br from-violet-600/20 to-indigo-600/30" />
+        <div className="absolute bottom-10 left-10 w-[400px] h-[400px] rounded-full blur-[130px] bg-gradient-to-br from-blue-500/15 to-cyan-500/15" />
+      </div>
+
+      {/* Top Bar Contract: Exactly 3 zones separated by gap-8 */}
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-[#070D1E]/80 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+          {/* Zone 1: Single text element wordmark */}
           <a
             href="#top"
-            className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
+            className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 group"
           >
-            CareerNova AI
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 via-blue-600 to-violet-600 p-[1.5px] shadow-sm shadow-blue-500/20 group-hover:shadow-blue-500/40 transition-shadow">
+              <div className="w-full h-full rounded-[6.5px] bg-[#07112B] flex items-center justify-center">
+                <Sparkles className="w-4 h-4 text-cyan-300" />
+              </div>
+            </div>
+            <span>CareerNova AI</span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300">
+          {/* Zone 2: 4 clean single-line nav links */}
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600 dark:text-slate-300">
             <a
               href="#capabilities"
               className="hover:text-slate-900 dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
@@ -61,21 +79,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               href="#opportunities"
               className="hover:text-slate-900 dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
-              Opportunities
+              Opportunity Radar
             </a>
             <a
               href="#integrity"
               className="hover:text-slate-900 dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
-              Privacy
+              Security & Privacy
             </a>
           </nav>
 
-          <div className="shrink-0">
+          {/* Zone 3: 1 primary action */}
+          <div className="shrink-0 flex items-center gap-3">
             <button
               type="button"
               onClick={primaryAction}
-              className="px-4 py-2 text-sm font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+              className="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 transition-all shadow-md shadow-blue-500/20 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
             >
               {primaryLabel}
             </button>
@@ -83,34 +102,41 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </header>
 
-      <main id="top">
-        {/* Hero Split Section */}
-        <section className="max-w-7xl mx-auto px-6 pt-12 pb-16 lg:pt-16 lg:pb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+      <main id="top" className="relative z-10">
+        {/* Hero Section */}
+        <section className="max-w-7xl mx-auto px-6 pt-12 pb-16 lg:pt-18 lg:pb-22">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-center">
-              <p className="text-xs font-medium tracking-wide text-blue-600 dark:text-blue-400 mb-4">
-                Personal AI Career Operating System · Built for Students
-              </p>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-cyan-300 text-xs font-semibold w-fit mb-5 backdrop-blur-md">
+                <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Personal AI Career Operating System · Built for Students</span>
+              </div>
 
               <h1
-                className="font-display font-bold tracking-tight text-slate-900 dark:text-white leading-[1.08] mb-6"
-                style={{ fontSize: 'clamp(2.25rem, 4vw, 3.65rem)', textWrap: 'balance' }}
+                className="font-display font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.08] mb-6"
+                style={{ fontSize: 'clamp(2.35rem, 4.2vw, 3.85rem)', textWrap: 'balance' }}
               >
                 From career discovery to interview readiness in one structured workspace.
               </h1>
 
               <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl mb-8">
-                CareerNova AI maps your academic background and weekly hours into concrete 12-week roadmaps, portfolio
-                project blueprints, verified student opportunities, and honest interview coaching.
+                CareerNova AI maps your academic background, known languages, and available study hours into concrete
+                12-week roadmaps, production-grade project blueprints, verified student fellowships, and rigorous interview prep.
               </p>
 
               <div className="flex flex-wrap items-center gap-4">
                 <button
                   type="button"
                   onClick={primaryAction}
-                  className="inline-flex items-center gap-2.5 px-6 py-3 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white text-sm font-semibold hover:opacity-95 transition-all shadow-lg shadow-blue-600/30 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
                 >
-                  <span>{isAuthenticated ? (hasCompletedOnboarding ? 'Update Career Plan' : 'Start CareerNova AI Onboarding') : 'Sign In to Get Started'}</span>
+                  <span>
+                    {isAuthenticated
+                      ? hasCompletedOnboarding
+                        ? 'Update Career Plan'
+                        : 'Resume Student Onboarding'
+                      : 'Sign In to Build Your Career OS'}
+                  </span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
 
@@ -118,293 +144,314 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <button
                     type="button"
                     onClick={onEnterWorkspace}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl border border-slate-300 dark:border-white/15 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 transition-all whitespace-nowrap shrink-0"
                   >
-                    Explore Workspace
+                    Open Workspace
                   </button>
                 )}
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              <div className="h-full min-h-[320px] lg:min-h-[430px] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900">
+            {/* Hero Visual Card / Interactive Preview */}
+            <div className="lg:col-span-6 flex items-center">
+              <div className="w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-900 shadow-2xl relative group">
                 {!heroImgFailed ? (
-                  <img
-                    src="/src/assets/images/hero_career_studio_1796365961314.jpg"
-                    alt="Focused modern engineering workspace at twilight overlooking city lights"
-                    referrerPolicy="no-referrer"
-                    onError={() => setHeroImgFailed(true)}
-                    className="w-full h-full object-cover"
-                  />
+                  <div className="relative aspect-[16/11] w-full overflow-hidden">
+                    <img
+                      src="/src/assets/images/career_future_ai_hero_1796376032603.jpg"
+                      alt="Futuristic AI-powered career pathway illustration with neural brain and connected nodes"
+                      referrerPolicy="no-referrer"
+                      onError={() => setHeroImgFailed(true)}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#070D1E] via-transparent to-black/20" />
+                    
+                    {/* Floating HUD Preview Cards */}
+                    <div className="absolute bottom-4 left-4 right-4 p-4 rounded-xl bg-[#0B132B]/90 border border-white/10 backdrop-blur-xl flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-lg bg-cyan-400/20 border border-cyan-400/40 flex items-center justify-center shrink-0">
+                          <Terminal className="w-4 h-4 text-cyan-300" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-white truncate">12-Week Production Roadmap</p>
+                          <p className="text-[11px] text-slate-400 truncate">Calibrated to 10 hours/week study schedule</p>
+                        </div>
+                      </div>
+                      <span className="font-mono text-xs font-semibold text-cyan-300 bg-cyan-500/10 px-2 py-1 rounded border border-cyan-400/20 shrink-0">
+                        Active
+                      </span>
+                    </div>
+                  </div>
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-8 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-slate-200">
-                    <Compass className="w-10 h-10 text-blue-400 mb-3" />
-                    <p className="font-display text-lg font-semibold">CareerNova AI Studio</p>
-                    <p className="text-sm text-slate-400 mt-1">Structured roadmaps, projects, and interview prep</p>
+                  <div className="aspect-[16/11] w-full flex flex-col items-center justify-center p-8 bg-gradient-to-br from-slate-900 via-[#0B132B] to-blue-950 text-slate-200">
+                    <Compass className="w-12 h-12 text-cyan-400 mb-3" />
+                    <p className="font-display text-xl font-bold">CareerNova AI Operating System</p>
+                    <p className="text-sm text-slate-400 mt-1">Structured career roadmaps, projects, and interview coaching</p>
                   </div>
                 )}
               </div>
             </div>
           </div>
 
-          {/* 4-column summary strip below hero */}
-          <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div>
-              <p className="font-mono text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">12 Weeks</p>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                Phased roadmaps calibrated to your weekly study availability
+          {/* 4-column summary strip */}
+          <div className="mt-14 pt-8 border-t border-slate-200/80 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="p-4 rounded-xl bg-white/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5">
+              <p className="font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">12-Week Horizons</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                Structured phases calibrated strictly to your academic calendar and weekly study hours
               </p>
             </div>
-            <div>
-              <p className="font-mono text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">9 Modules</p>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                Discovery, projects, upskilling, radar, interviews, and resume PDF export
+            <div className="p-4 rounded-xl bg-white/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5">
+              <p className="font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">9 Core Modules</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                Career discovery, portfolio blueprints, upskilling, verified radar, ATS resume, and mock interviews
               </p>
             </div>
-            <div>
-              <p className="font-mono text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">Verified</p>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                Direct links to GSoC, MLH, SIH, Kaggle, and LeetCode programs
+            <div className="p-4 rounded-xl bg-white/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5">
+              <p className="font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">Verified Radar</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                Direct official applications for GSoC, MLH, SIH, Kaggle competitions, and research fellowships
               </p>
             </div>
-            <div>
-              <p className="font-mono text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">Zero Fabrications</p>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                Every bio, bullet, and pitch stays strictly grounded in your real work
+            <div className="p-4 rounded-xl bg-white/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5">
+              <p className="font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">Zero Fabrications</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                Every resume bullet, bio pitch, and roadmap milestone stays grounded in your real work
               </p>
             </div>
           </div>
         </section>
 
-        {/* Capabilities Bento Section */}
-        <section id="capabilities" className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0A101D]">
-          <div className="max-w-7xl mx-auto px-6 py-20">
-            <div className="max-w-2xl mb-12">
-              <p className="text-xs font-medium text-blue-600 dark:text-blue-400 mb-2">Core Operating System</p>
-              <h2 className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-                Built around the exact milestones that move students into engineering roles.
+        {/* Capabilities Bento Grid */}
+        <section id="capabilities" className="border-t border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#070D1E]/60 py-20">
+          <div className="max-w-7xl mx-auto px-6">
+            <div className="max-w-2xl mb-14">
+              <p className="text-xs font-semibold text-blue-600 dark:text-cyan-400 uppercase tracking-wider mb-2">
+                Core Architecture
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+                Everything required to transition from student to software engineer.
               </h2>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-7 p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D1526] flex flex-col justify-between">
+              {/* Card 1: Discovery & Roadmap */}
+              <div className="lg:col-span-7 p-8 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-[#0B132B]/80 flex flex-col justify-between shadow-sm">
                 <div>
-                  <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-3">
+                  <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">
                     <span>01. Discovery & Roadmap</span>
                     <span aria-hidden="true">·</span>
                     <span>Adaptive Planning</span>
                   </div>
-                  <h3 className="font-display text-xl font-semibold text-slate-900 dark:text-white mb-3">
-                    Tailored role recommendations paired with an editable 3-phase execution plan.
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3">
+                    Target career matching paired with an editable 3-horizon execution plan.
                   </h3>
                   <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
-                    Compare target engineering tracks side-by-side, inspect required skills, check off weekly tasks,
-                    regenerate phases as your goals evolve, and export a clean PDF roadmap anytime.
+                    Compare specialized engineering tracks side-by-side, analyze required skills against your current knowledge,
+                    check off progress, and export a clean PDF roadmap anytime.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-slate-200 dark:border-slate-800">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-slate-200 dark:border-white/10">
                   <div>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">Role Fit Rationale</p>
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">Fit Rationale</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                      Grounded in your field of study and existing skills
+                      Matched to your branch, year, and languages
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">Task Tracking</p>
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">Task Lifecycle</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                      To-do, in-progress, and completed states saved locally
+                      Todo, in-progress, and completed states
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">PDF Export</p>
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">PDF Roadmap</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                      Shareable formatted plan for mentors and advisors
+                      Exportable print-ready PDF schedule
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="lg:col-span-5 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#0D1526] flex flex-col">
-                <div className="aspect-[4/3] w-full overflow-hidden bg-slate-200 dark:bg-slate-900">
-                  {!studioImgFailed ? (
-                    <img
-                      src="/src/assets/images/mentor_workspace_1796365963765.jpg"
-                      alt="Two builders collaborating over system architecture sketches in a studio"
-                      referrerPolicy="no-referrer"
-                      onError={() => setStudioImgFailed(true)}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-slate-800 text-slate-300">
-                      <Layers className="w-8 h-8" />
-                    </div>
-                  )}
-                </div>
-                <div className="p-6 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
-                      <span>02. Project Studio</span>
-                      <span aria-hidden="true">·</span>
-                      <span>Starter to Capstone</span>
-                    </div>
-                    <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white mb-2">
-                      Architecture blueprints with milestone checklists.
-                    </h3>
-                    <p className="text-sm text-slate-600 dark:text-slate-300">
-                      Move beyond toy tutorials with problem statements, stack recommendations, GitHub links, and honest
-                      resume bullet templates.
-                    </p>
+              {/* Card 2: Production Projects */}
+              <div className="lg:col-span-5 p-8 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-[#0B132B]/80 flex flex-col justify-between shadow-sm">
+                <div>
+                  <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">
+                    <span>02. Build Projects</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Portfolio Blueprints</span>
                   </div>
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3">
+                    Architectural blueprints with concrete milestone checklists.
+                  </h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                    Move beyond cookie-cutter tutorial clones. Build full-stack projects featuring real architectures, database
+                    schemas, and pre-formatted resume bullet templates.
+                  </p>
+                </div>
+
+                <div className="pt-6 border-t border-slate-200 dark:border-white/10 flex items-center justify-between">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">Add directly to resume in 1 click</span>
+                  <FolderKanban className="w-5 h-5 text-blue-500" />
                 </div>
               </div>
 
-              <div className="lg:col-span-4 p-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D1526]">
-                <Target className="w-5 h-5 text-blue-600 dark:text-blue-400 mb-4" />
-                <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
-                  <span>03. Opportunity Radar</span>
+              {/* Card 3: Interactive Learning */}
+              <div className="lg:col-span-4 p-8 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-[#0B132B]/80 flex flex-col justify-between shadow-sm">
+                <div>
+                  <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">
+                    <span>03. Learn & Upskill</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Interactive AI Modules</span>
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white mb-2">
+                    Dynamic topics, code explanations, and self-evaluating quizzes.
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Generate in-depth explanations on data structures, distributed systems, or cloud services with verified multi-lingual explanations.
+                  </p>
                 </div>
-                <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white mb-2">
-                  Verified fellowships, hackathons, and contests.
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Filter real student programs with clear eligibility criteria and AI-assessed readiness gaps rather than
-                  fabricated job listings.
-                </p>
               </div>
 
-              <div className="lg:col-span-4 p-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D1526]">
-                <CheckCircle2 className="w-5 h-5 text-blue-600 dark:text-blue-400 mb-4" />
-                <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
-                  <span>04. Interview Prep & Upskilling</span>
+              {/* Card 4: Opportunity Radar */}
+              <div className="lg:col-span-4 p-8 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-[#0B132B]/80 flex flex-col justify-between shadow-sm">
+                <div>
+                  <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">
+                    <span>04. Opportunity Radar</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Verified Fellowships</span>
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white mb-2">
+                    Vetted student fellowships, hackathons, and open source programs.
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Track deadlines and eligibility criteria for GSoC, MLH, SIH, and research fellowships without algorithmic noise.
+                  </p>
                 </div>
-                <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white mb-2">
-                  Targeted topic drills and STAR answer feedback.
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Generate micro-lessons with interactive check quizzes and practice technical or behavioral responses
-                  with concrete improvement notes.
-                </p>
               </div>
 
-              <div className="lg:col-span-4 p-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D1526]">
-                <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400 mb-4" />
-                <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
-                  <span>05. Identity & Resume Builder</span>
+              {/* Card 5: Resume & Interview Prep */}
+              <div className="lg:col-span-4 p-8 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-[#0B132B]/80 flex flex-col justify-between shadow-sm">
+                <div>
+                  <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">
+                    <span>05. Interview & Resume</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Honest AI Feedback</span>
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white mb-2">
+                    ATS keyword scoring and calibrated answer rubrics.
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Practice role-specific interview questions, receive honest rubric scoring on STAR method responses, and export ATS-optimized resumes.
+                  </p>
                 </div>
-                <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white mb-2">
-                  LinkedIn, GitHub bio, and live A4 resume PDF.
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Craft crisp headlines and edit a structured single-page resume synced with your shipped portfolio
-                  projects.
-                </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Workflow & Opportunities Preview */}
-        <section id="workflow" className="border-t border-slate-200 dark:border-slate-800">
-          <div className="max-w-7xl mx-auto px-6 py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            <div className="lg:col-span-5">
-              <p className="text-xs font-medium text-blue-600 dark:text-blue-400 mb-2">Guided Sequence</p>
-              <h2 className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
-                How CareerNova AI turns intent into shipped proof.
-              </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
-                Every section inside the workspace shares one unified profile context—so updating your target role or
-                shipping a new project immediately informs your roadmap, resume, and AI Career Agent.
-              </p>
-              <button
-                type="button"
-                onClick={onStartOnboarding}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
-              >
-                <span>Build Your Career Plan</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+        {/* Workflow Steps */}
+        <section id="workflow" className="max-w-7xl mx-auto px-6 py-20">
+          <div className="max-w-2xl mb-14">
+            <p className="text-xs font-semibold text-blue-600 dark:text-cyan-400 uppercase tracking-wider mb-2">
+              Structured Progression
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Five clear phases from freshman year to full-time engineering offer.
+            </h2>
+          </div>
 
-            <div id="opportunities" className="lg:col-span-7 divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-[#0A101D]">
-              {[
-                {
-                  step: '01',
-                  title: 'Calibrate Profile & Weekly Hours',
-                  detail: 'Set your education stage, region, target role, and realistic weekly commitment in under 2 minutes.',
-                },
-                {
-                  step: '02',
-                  title: 'Follow & Adapt Your 12-Week Roadmap',
-                  detail: 'Work through Fundamentals, Project, Portfolio, and Interview tasks with live completion tracking.',
-                },
-                {
-                  step: '03',
-                  title: 'Match Against Verified Programs',
-                  detail: 'Check readiness for GSoC, MLH Hackathons, Smart India Hackathon, Kaggle, and LeetCode rounds.',
-                },
-                {
-                  step: '04',
-                  title: 'Rehearse Interviews & Export Your Resume',
-                  detail: 'Practice answers with AI critique, refine your LinkedIn summary, and download clean PDF exports.',
-                },
-              ].map((item) => (
-                <div key={item.step} className="p-6 flex items-start gap-5">
-                  <span className="font-mono text-sm font-semibold text-blue-600 dark:text-blue-400 tabular-nums pt-0.5">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+            {[
+              {
+                step: '01',
+                title: 'Onboarding & Fit',
+                detail: 'Input academic credentials, existing skills, and weekly study hours.',
+              },
+              {
+                step: '02',
+                title: 'Horizon Roadmap',
+                detail: 'Review calibrated 30-day, 3-month, and 6-month milestones.',
+              },
+              {
+                step: '03',
+                title: 'Production Projects',
+                detail: 'Ship architectural blueprints with full-stack requirements.',
+              },
+              {
+                step: '04',
+                title: 'Opportunity Match',
+                detail: 'Apply directly to verified open-source programs and fellowships.',
+              },
+              {
+                step: '05',
+                title: 'Interview Ready',
+                detail: 'Simulate technical questions and export verified ATS resumes.',
+              },
+            ].map((item) => (
+              <div
+                key={item.step}
+                className="p-6 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#070D1E]/80 shadow-sm flex flex-col justify-between"
+              >
+                <div>
+                  <span className="font-mono text-xs font-bold text-cyan-500 dark:text-cyan-400 block mb-3">
                     {item.step}
                   </span>
-                  <div>
-                    <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">
-                      {item.title}
-                    </h3>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">{item.detail}</p>
-                  </div>
+                  <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white mb-2">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{item.detail}</p>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </section>
 
-        {/* Privacy & Integrity */}
-        <section id="integrity" className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0A101D]">
-          <div className="max-w-7xl mx-auto px-6 py-16 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+        {/* Security & Data Integrity */}
+        <section id="integrity" className="border-t border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-[#070D1E]/40 py-16">
+          <div className="max-w-7xl mx-auto px-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
             <div className="max-w-2xl">
-              <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 text-xs font-medium mb-2">
-                <ShieldCheck className="w-4 h-4" />
-                <span>CareerNova AI Integrity & Data Policy</span>
+              <div className="flex items-center gap-2 text-blue-600 dark:text-cyan-400 text-xs font-semibold uppercase tracking-wider mb-2">
+                <Shield className="w-4 h-4" />
+                <span>CareerNova AI Security & Privacy Policy</span>
               </div>
-              <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white mb-2">
-                CareerNova AI never fabricates degrees, jobs, or awards.
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-3">
+                Zero fake accounts. Complete data isolation per student.
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Your workspace state stays in your browser with full JSON backup and reset controls inside Settings &
-                Privacy. Placeholder demonstration tracks in Opportunity Radar are explicitly labeled so you always know
-                which links point to live official portals.
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Your workspace is secured with Firebase Authentication and strict Firestore ownership rules. Users can only access
+                their own records. You have instant JSON backup, reset controls, and permanent account deletion options.
               </p>
             </div>
             <button
               type="button"
               onClick={primaryAction}
-              className="px-5 py-3 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+              className="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs sm:text-sm font-semibold hover:opacity-95 transition-opacity whitespace-nowrap shrink-0 shadow-md shadow-blue-500/20"
             >
-              {isAuthenticated ? 'Launch Workspace' : 'Sign In'}
+              {isAuthenticated ? 'Launch Workspace' : 'Sign In Now'}
             </button>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 dark:border-slate-800 py-8 px-6">
+      {/* Footer */}
+      <footer className="border-t border-slate-200/80 dark:border-white/10 py-8 px-6 bg-white dark:bg-[#050814]">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <span className="font-display font-semibold text-slate-800 dark:text-slate-200">CareerNova AI</span>
-          <div className="flex flex-wrap items-center gap-4">
-            <p>Personal AI Career Operating System · Grounded roadmaps, projects, and interview readiness</p>
+          <div className="flex items-center gap-2">
+            <span className="font-display font-bold text-slate-900 dark:text-white">CareerNova AI</span>
+            <span>·</span>
+            <span>Personal AI Career Operating System</span>
+          </div>
+          <div className="flex items-center gap-6">
             <button
               type="button"
               onClick={onReplayIntro}
-              className="text-blue-600 dark:text-blue-400 hover:underline font-medium whitespace-nowrap"
+              className="text-blue-600 dark:text-cyan-400 hover:underline font-medium whitespace-nowrap"
             >
-              Replay Intro
+              Replay 3s Intro
             </button>
+            <span>© {new Date().getFullYear()} CareerNova AI</span>
           </div>
         </div>
       </footer>

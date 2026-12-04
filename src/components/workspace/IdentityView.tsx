@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, Loader2, Sparkles, AlertCircle, ArrowRight } from 'lucide-react';
+import { Check, Copy, Loader2, Sparkles, AlertCircle, ArrowRight, UserCheck, Share2 } from 'lucide-react';
 import { ProfessionalIdentityAssets, ProjectBlueprint, StudentProfile } from '../../types/career';
 import { generateIdentityAssets } from '../../services/api';
 
@@ -46,13 +46,21 @@ export const IdentityView: React.FC<IdentityViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+      {/* Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-white/10">
         <div>
-          <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
-            Professional Identity & LinkedIn Bio
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-cyan-400 font-medium">
+              Personal Brand Kit
+            </span>
+            <span className="text-slate-600">·</span>
+            <span className="text-[11px] text-slate-400">Verifiable Profile Copy</span>
+          </div>
+          <h1 className="font-display text-2xl font-bold text-white tracking-tight">
+            Professional Identity &amp; LinkedIn Bio
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Honest LinkedIn, GitHub, and elevator pitch copy generated strictly from your verified skills and projects.
+          <p className="text-sm text-slate-400 mt-1 max-w-2xl leading-relaxed">
+            Authentic LinkedIn, GitHub, and 30-second elevator pitch copy synthesized strictly from your real engineering coursework, verified skills, and catalog projects.
           </p>
         </div>
 
@@ -65,17 +73,17 @@ export const IdentityView: React.FC<IdentityViewProps> = ({
                 setApplied(true);
                 setTimeout(() => setApplied(false), 2000);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-sm font-medium text-slate-200 hover:bg-white/[0.08] hover:border-cyan-500/30 transition-all whitespace-nowrap shadow-sm"
             >
-              {applied ? <Check className="w-4 h-4 text-emerald-500" /> : <ArrowRight className="w-4 h-4" />}
-              <span>{applied ? 'Applied to Resume' : 'Sync Summary to Resume'}</span>
+              {applied ? <Check className="w-4 h-4 text-emerald-400" /> : <ArrowRight className="w-4 h-4 text-cyan-400" />}
+              <span>{applied ? 'Synced to Resume' : 'Sync Summary to Resume'}</span>
             </button>
           )}
           <button
             type="button"
             onClick={handleGenerate}
             disabled={isLoading}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-60 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white text-sm font-semibold disabled:opacity-50 transition-all shadow-lg shadow-blue-500/25 whitespace-nowrap"
           >
             {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             <span>{isLoading ? 'Drafting Copy...' : identityAssets ? 'Regenerate Bio & Pitch' : 'Generate Identity Kit'}</span>
@@ -84,71 +92,76 @@ export const IdentityView: React.FC<IdentityViewProps> = ({
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl border border-red-300 dark:border-red-900/70 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-200 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+        <div className="p-4 rounded-xl border border-red-500/30 bg-red-950/40 text-red-200 text-sm flex items-start gap-3 backdrop-blur-sm">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-400" />
           <p>{error}</p>
         </div>
       )}
 
       {!identityAssets ? (
-        <div className="p-12 text-center rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D1526]">
-          <Sparkles className="w-8 h-8 text-blue-500 mx-auto mb-3" />
-          <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
-            Draft your LinkedIn, GitHub, and intro pitch
+        <div className="p-12 text-center rounded-2xl border border-dashed border-white/15 bg-[#0B1528]/40 backdrop-blur-sm">
+          <Share2 className="w-10 h-10 text-cyan-400 mx-auto mb-3" />
+          <h2 className="font-display text-lg font-semibold text-white">
+            Draft your professional brand identity
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-lg mx-auto mt-1">
-            CareerNova AI uses only your real education stage, active projects, and skills—never inventing employers,
-            awards, or degrees.
+          <p className="text-sm text-slate-400 max-w-lg mx-auto mt-1 leading-relaxed">
+            CareerNova AI structures an ATS-optimized headline, GitHub developer bio, LinkedIn summary, and elevator pitch grounded solely in your actual education and project achievements.
           </p>
           <button
             type="button"
             onClick={handleGenerate}
             disabled={isLoading}
-            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700"
+            className="mt-5 inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white text-sm font-semibold transition-all shadow-lg shadow-blue-500/20"
           >
-            Generate Identity Kit
+            <Sparkles className="w-4 h-4" />
+            <span>Generate Identity Kit</span>
           </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {[
-            { key: 'headline', title: 'LinkedIn Headline', body: identityAssets.linkedinHeadline },
-            { key: 'github', title: 'GitHub Profile Bio', body: identityAssets.githubBio },
-            { key: 'about', title: 'LinkedIn About Section', body: identityAssets.linkedinAbout },
+            { key: 'headline', title: 'LinkedIn Professional Headline', body: identityAssets.linkedinHeadline },
+            { key: 'github', title: 'GitHub Developer Bio', body: identityAssets.githubBio },
+            { key: 'about', title: 'LinkedIn About Summary', body: identityAssets.linkedinAbout },
             { key: 'pitch', title: '30-Second Elevator Pitch', body: identityAssets.elevatorPitch },
           ].map((block) => (
             <div
               key={block.key}
-              className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1526] flex flex-col justify-between gap-4"
+              className="p-6 rounded-2xl border border-white/10 bg-gradient-to-b from-[#0B1528]/80 to-[#060B18]/90 backdrop-blur-xl shadow-lg flex flex-col justify-between gap-4 hover:border-white/20 transition-all"
             >
               <div>
-                <div className="flex items-center justify-between gap-3 mb-3">
-                  <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">{block.title}</h2>
+                <div className="flex items-center justify-between gap-3 mb-3 pb-2 border-b border-white/10">
+                  <h2 className="font-display text-base font-semibold text-white">{block.title}</h2>
                   <button
                     type="button"
                     onClick={() => copyText(block.key, block.body)}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-mono text-cyan-400 hover:text-cyan-300 transition-colors"
                   >
-                    {copiedKey === block.key ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedKey === block.key ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedKey === block.key ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
-                <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line font-mono bg-slate-900/60 p-4 rounded-xl border border-white/5">
                   {block.body}
                 </p>
               </div>
             </div>
           ))}
 
-          <div className="lg:col-span-2 p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1526] space-y-4">
-            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
-              Grouped Skills Taxonomy
-            </h2>
+          <div className="lg:col-span-2 p-6 rounded-2xl border border-white/10 bg-gradient-to-b from-[#0B1528]/80 to-[#060B18]/90 backdrop-blur-xl shadow-lg space-y-4">
+            <div className="flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-cyan-400" />
+              <h2 className="font-display text-base font-semibold text-white">
+                Taxonomy-Aligned Skill Clusters
+              </h2>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {identityAssets.skillCategories.map((group, idx) => (
-                <div key={idx} className="p-4 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5">{group.category}</p>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <div key={idx} className="p-4 rounded-xl bg-slate-900/80 border border-white/10">
+                  <p className="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold mb-1.5">
+                    {group.category}
+                  </p>
+                  <p className="text-xs text-slate-300 leading-relaxed">
                     {group.items.join(' · ')}
                   </p>
                 </div>

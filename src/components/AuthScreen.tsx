@@ -25,6 +25,7 @@ interface AuthScreenProps {
 function mapFirebaseAuthError(err: unknown): string {
   const code = (err as { code?: string })?.code || '';
   const message = (err as { message?: string })?.message || '';
+  const currentHost = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
   switch (code) {
     case 'auth/popup-closed-by-user':
       return 'Google sign-in popup was closed before finishing. Please try again.';
@@ -33,9 +34,9 @@ function mapFirebaseAuthError(err: unknown): string {
     case 'auth/popup-blocked':
       return 'Your browser blocked the Google sign-in popup. Please allow popups for this site and try again.';
     case 'auth/unauthorized-domain':
-      return 'This domain is not authorized in Firebase Authentication. Add this app domain under Firebase Console → Authentication → Settings → Authorized domains.';
+      return `Domain not authorized in Firebase Authentication. Current domain (${currentHost}) must be added under Firebase Console → Authentication → Settings → Authorized domains.`;
     case 'auth/operation-not-allowed':
-      return 'Email/Password sign-in is not enabled yet in Firebase Console. Enable Email/Password under Firebase Console → Authentication → Sign-in method, or use Continue with Google.';
+      return 'Email/Password sign-in is not enabled in Firebase Console. Enable Email/Password under Firebase Console → Authentication → Sign-in method, or use Continue with Google.';
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
@@ -263,8 +264,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           className="w-full max-w-md rounded-2xl border border-white/15 bg-[#081024]/85 backdrop-blur-2xl p-6 sm:p-8 shadow-[0_24px_60px_rgba(0,0,0,0.55)] space-y-6"
         >
           {/* Header */}
-          <div className="text-center space-y-1.5">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-white">
+          <div className="text-center space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+              Secure Career Operating System
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
               {viewMode === 'login'
                 ? 'Sign in to CareerNova AI'
                 : viewMode === 'signup'
@@ -273,7 +278,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     ? 'Reset your password'
                     : 'Choose a new password'}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300">
+            <p className="text-xs sm:text-sm text-slate-300 max-w-sm mx-auto">
               {viewMode === 'login'
                 ? 'Access your personal roadmap, projects, and AI career mentor.'
                 : viewMode === 'signup'
@@ -283,6 +288,42 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     : 'Enter and confirm your new password below.'}
             </p>
           </div>
+
+          {/* Segmented Mode Switcher (Login / Signup) */}
+          {(viewMode === 'login' || viewMode === 'signup') && (
+            <div className="p-1 rounded-xl bg-white/5 border border-white/10 grid grid-cols-2 gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setSuccessMessage(null);
+                  setViewMode('login');
+                }}
+                className={`py-2 text-xs font-semibold rounded-lg transition-all ${
+                  viewMode === 'login'
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-900/40'
+                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setSuccessMessage(null);
+                  setViewMode('signup');
+                }}
+                className={`py-2 text-xs font-semibold rounded-lg transition-all ${
+                  viewMode === 'signup'
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-900/40'
+                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                Create Account
+              </button>
+            </div>
+          )}
 
           {/* Recent / Saved Accounts Quick Selector */}
           {knownAccounts.length > 0 && (viewMode === 'login' || viewMode === 'signup') && (
