@@ -10,9 +10,10 @@ import {
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { CareerWorkspaceState, StudentProfile } from '../types/career';
-import { createEmptyWorkspaceState } from '../data/defaultState';
+import { createEmptyWorkspaceState, loadUserCachedWorkspace, saveUserCachedWorkspace } from '../data/defaultState';
 
 const WORKSPACE_DOC_ID = 'state';
+let firestoreQuotaExceeded = false;
 
 function trimStr(val: unknown, maxLen: number): string {
   if (typeof val !== 'string') return '';
@@ -25,6 +26,18 @@ function trimStringList(list: unknown, maxItems: number, maxLen = 80): string[] 
     .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
     .map((s) => s.trim().slice(0, maxLen))
     .slice(0, maxItems);
+}
+
+function isQuotaOrOfflineError(error: unknown): boolean {
+  const msg = error instanceof Error ? error.message : String(error);
+  const code = (error as { code?: string })?.code || '';
+  return (
+    msg.toLowerCase().includes('quota exceeded') ||
+    msg.toLowerCase().includes('resource-exhausted') ||
+    msg.toLowerCase().includes('offline') ||
+    code === 'resource-exhausted' ||
+    code === 'unavailable'
+  );
 }
 
 export function buildFirestoreProfilePayload(
@@ -178,51 +191,54 @@ export async function loadOrCreateUserWorkspace(
   uid: string,
   authSeed?: { name?: string; email?: string; photoURL?: string }
 ): Promise<CareerWorkspaceState> {
-  const userPath = `users/${uid}`;
-  const workspacePath = `users/${uid}/workspace/${WORKSPACE_DOC_ID}`;
+  if (firestoreQuotaExceeded) {
+    const cached = loadUserCachedWorkspace(uid);
+    if (cached) return cached;
+    return createEmptyWorkspaceState(uid, authSeed);
+  }
+
   const userRef = doc(db, 'users', uid);
   const workspaceRef = doc(db, 'users', uid, 'workspace', WORKSPACE_DOC_ID);
 
   let userSnap;
-  try {
-    userSnap = await getDoc(userRef);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.GET, userPath);
-  }
-
   let workspaceSnap;
   try {
-    workspaceSnap = await getDoc(workspaceRef);
+    [userSnap, workspaceSnap] = await Promise.all([getDoc(userRef), getDoc(workspaceRef)]);
   } catch (error) {
-    handleFirestoreError(error, OperationType.GET, workspacePath);
+    if (isQuotaOrOfflineError(error)) {
+      firestoreQuotaExceeded = true;
+      console.warn('Firestore quota exceeded. Switching to local browser storage mode.');
+      const cached = loadUserCachedWorkspace(uid);
+      if (cached) return cached;
+      return createEmptyWorkspaceState(uid, authSeed);
+    }
+    handleFirestoreError(error, OperationType.GET, `users/${uid}`);
   }
 
-  if (!userSnap.exists()) {
+  if (!userSnap || !userSnap.exists()) {
     const empty = createEmptyWorkspaceState(uid, authSeed);
     const profilePayload = buildFirestoreProfilePayload(uid, empty.profile, false, 1);
-    try {
-      await setDoc(userRef, profilePayload);
-    } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, userPath);
-    }
-
     const wsPayload = buildFirestoreWorkspacePayload(uid, empty);
     try {
-      await setDoc(workspaceRef, wsPayload);
+      await Promise.all([setDoc(userRef, profilePayload), setDoc(workspaceRef, wsPayload)]);
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, workspacePath);
+      if (isQuotaOrOfflineError(error)) {
+        firestoreQuotaExceeded = true;
+      }
     }
     return empty;
   }
 
   const userData = userSnap.data() as Record<string, any>;
-  if (!workspaceSnap.exists()) {
+  if (!workspaceSnap || !workspaceSnap.exists()) {
     const hydrated = hydrateStateFromFirestoreDocs(uid, userData, undefined, authSeed);
     const wsPayload = buildFirestoreWorkspacePayload(uid, hydrated);
     try {
       await setDoc(workspaceRef, wsPayload);
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, workspacePath);
+      if (isQuotaOrOfflineError(error)) {
+        firestoreQuotaExceeded = true;
+      }
     }
     return hydrated;
   }
@@ -231,47 +247,33 @@ export async function loadOrCreateUserWorkspace(
 }
 
 export async function saveUserWorkspaceToFirestore(uid: string, state: CareerWorkspaceState): Promise<void> {
-  const userPath = `users/${uid}`;
-  const workspacePath = `users/${uid}/workspace/${WORKSPACE_DOC_ID}`;
+  if (firestoreQuotaExceeded) return;
+
   const userRef = doc(db, 'users', uid);
   const workspaceRef = doc(db, 'users', uid, 'workspace', WORKSPACE_DOC_ID);
 
-  let userSnap;
   try {
-    userSnap = await getDoc(userRef);
+    const userSnap = await getDoc(userRef);
+    const existingUserCreatedAt = userSnap.exists() ? (userSnap.data().createdAt as Timestamp | undefined) : undefined;
+    const profilePayload = buildFirestoreProfilePayload(
+      uid,
+      state.profile,
+      state.hasCompletedOnboarding,
+      state.onboardingStep,
+      existingUserCreatedAt
+    );
+
+    const wsSnap = await getDoc(workspaceRef);
+    const existingWsCreatedAt = wsSnap.exists() ? (wsSnap.data().createdAt as Timestamp | undefined) : undefined;
+    const wsPayload = buildFirestoreWorkspacePayload(uid, state, existingWsCreatedAt);
+
+    await Promise.all([setDoc(userRef, profilePayload), setDoc(workspaceRef, wsPayload)]);
   } catch (error) {
-    handleFirestoreError(error, OperationType.GET, userPath);
-  }
-
-  const existingUserCreatedAt = userSnap.exists() ? (userSnap.data().createdAt as Timestamp | undefined) : undefined;
-  const profilePayload = buildFirestoreProfilePayload(
-    uid,
-    state.profile,
-    state.hasCompletedOnboarding,
-    state.onboardingStep,
-    existingUserCreatedAt
-  );
-
-  try {
-    await setDoc(userRef, profilePayload);
-  } catch (error) {
-    handleFirestoreError(error, userSnap.exists() ? OperationType.UPDATE : OperationType.CREATE, userPath);
-  }
-
-  let wsSnap;
-  try {
-    wsSnap = await getDoc(workspaceRef);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.GET, workspacePath);
-  }
-
-  const existingWsCreatedAt = wsSnap.exists() ? (wsSnap.data().createdAt as Timestamp | undefined) : undefined;
-  const wsPayload = buildFirestoreWorkspacePayload(uid, state, existingWsCreatedAt);
-
-  try {
-    await setDoc(workspaceRef, wsPayload);
-  } catch (error) {
-    handleFirestoreError(error, wsSnap.exists() ? OperationType.UPDATE : OperationType.CREATE, workspacePath);
+    if (isQuotaOrOfflineError(error)) {
+      firestoreQuotaExceeded = true;
+      console.warn('Firestore quota exceeded. Further writes paused; running locally on browser storage.');
+      return;
+    }
   }
 }
 
@@ -280,6 +282,10 @@ export function subscribeUserWorkspace(
   onUpdate: (state: CareerWorkspaceState) => void,
   authSeed?: { name?: string; email?: string; photoURL?: string }
 ): Unsubscribe {
+  if (firestoreQuotaExceeded) {
+    return () => {};
+  }
+
   const userRef = doc(db, 'users', uid);
   const workspaceRef = doc(db, 'users', uid, 'workspace', WORKSPACE_DOC_ID);
 
@@ -302,7 +308,9 @@ export function subscribeUserWorkspace(
       }
     },
     (error) => {
-      handleFirestoreError(error, OperationType.GET, `users/${uid}`);
+      if (isQuotaOrOfflineError(error)) {
+        firestoreQuotaExceeded = true;
+      }
     }
   );
 
@@ -315,7 +323,9 @@ export function subscribeUserWorkspace(
       }
     },
     (error) => {
-      handleFirestoreError(error, OperationType.GET, `users/${uid}/workspace/${WORKSPACE_DOC_ID}`);
+      if (isQuotaOrOfflineError(error)) {
+        firestoreQuotaExceeded = true;
+      }
     }
   );
 
@@ -326,16 +336,14 @@ export function subscribeUserWorkspace(
 }
 
 export async function deleteUserFirestoreData(uid: string): Promise<void> {
+  if (firestoreQuotaExceeded) return;
   const workspaceRef = doc(db, 'users', uid, 'workspace', WORKSPACE_DOC_ID);
   const userRef = doc(db, 'users', uid);
   try {
-    await deleteDoc(workspaceRef);
+    await Promise.all([deleteDoc(workspaceRef), deleteDoc(userRef)]);
   } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, `users/${uid}/workspace/${WORKSPACE_DOC_ID}`);
-  }
-  try {
-    await deleteDoc(userRef);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, `users/${uid}`);
+    if (isQuotaOrOfflineError(error)) {
+      firestoreQuotaExceeded = true;
+    }
   }
 }
