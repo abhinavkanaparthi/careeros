@@ -73,4 +73,4 @@ export async function testFirestoreConnection(): Promise<void> {
   }
 }
 
-void testFirestoreConnection();
+
