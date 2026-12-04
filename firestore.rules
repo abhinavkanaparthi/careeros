@@ -1,0 +1,243 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isOptionalBoundedString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isBoundedStringList(data, key, maxItems) {
+      return !(key in data) || (
+        data[key] is list &&
+        data[key].size() <= maxItems &&
+        (data[key].size() == 0 || data[key][0] is string)
+      );
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'hasCompletedOnboarding', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'name',
+          'email',
+          'photoURL',
+          'ageOrDob',
+          'education',
+          'college',
+          'branch',
+          'academicYear',
+          'location',
+          'preferredLanguage',
+          'skills',
+          'programmingLanguages',
+          'interests',
+          'dreamCareer',
+          'primaryGoal',
+          'experienceLevel',
+          'learningPreferences',
+          'dailyLearningTime',
+          'weeklyHours',
+          'completedProjectsSummary',
+          'githubUrl',
+          'linkedinUrl',
+          'portfolioUrl',
+          'hasCompletedOnboarding',
+          'onboardingStep',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.name is string && data.name.size() <= 120
+        && data.email is string && data.email.size() <= 160
+        && data.hasCompletedOnboarding is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && isOptionalBoundedString(data, 'photoURL', 512)
+        && isOptionalBoundedString(data, 'ageOrDob', 40)
+        && isOptionalBoundedString(data, 'education', 120)
+        && isOptionalBoundedString(data, 'college', 160)
+        && isOptionalBoundedString(data, 'branch', 160)
+        && isOptionalBoundedString(data, 'academicYear', 60)
+        && isOptionalBoundedString(data, 'location', 120)
+        && isOptionalBoundedString(data, 'preferredLanguage', 40)
+        && isOptionalBoundedString(data, 'dreamCareer', 140)
+        && isOptionalBoundedString(data, 'primaryGoal', 400)
+        && (!('experienceLevel' in data) || data.experienceLevel in ['Beginner', 'Intermediate', 'Advanced'])
+        && isOptionalBoundedString(data, 'dailyLearningTime', 60)
+        && (!('weeklyHours' in data) || (data.weeklyHours is number && data.weeklyHours >= 0 && data.weeklyHours <= 100))
+        && isOptionalBoundedString(data, 'completedProjectsSummary', 800)
+        && isOptionalBoundedString(data, 'githubUrl', 300)
+        && isOptionalBoundedString(data, 'linkedinUrl', 300)
+        && isOptionalBoundedString(data, 'portfolioUrl', 300)
+        && (!('onboardingStep' in data) || (data.onboardingStep is int && data.onboardingStep >= 1 && data.onboardingStep <= 3))
+        && isBoundedStringList(data, 'skills', 40)
+        && isBoundedStringList(data, 'programmingLanguages', 30)
+        && isBoundedStringList(data, 'interests', 30)
+        && isBoundedStringList(data, 'learningPreferences', 15);
+    }
+
+    function isValidWorkspaceDoc(data, userId) {
+      return data.keys().hasAll(['uid', 'roadmap', 'projects', 'learningHistory', 'resume', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'recommendations',
+          'roadmapAssessment',
+          'roadmap',
+          'projects',
+          'learningHistory',
+          'studySchedule',
+          'skillGapReport',
+          'opportunityMatches',
+          'savedOpportunityIds',
+          'opportunityApplications',
+          'interviewSessionsCount',
+          'identityAssets',
+          'atsFeedback',
+          'resume',
+          'agentMessages',
+          'activityDates',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.roadmap is list && data.roadmap.size() <= 10
+        && data.projects is list && data.projects.size() <= 30
+        && data.learningHistory is list && data.learningHistory.size() <= 60
+        && data.resume is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('recommendations' in data) || (data.recommendations is list && data.recommendations.size() <= 12))
+        && (!('roadmapAssessment' in data) || data.roadmapAssessment == null || data.roadmapAssessment is map)
+        && (!('studySchedule' in data) || data.studySchedule == null || data.studySchedule is map)
+        && (!('skillGapReport' in data) || data.skillGapReport == null || data.skillGapReport is map)
+        && (!('opportunityMatches' in data) || (data.opportunityMatches is list && data.opportunityMatches.size() <= 40))
+        && isBoundedStringList(data, 'savedOpportunityIds', 50)
+        && (!('opportunityApplications' in data) || data.opportunityApplications is map)
+        && (!('interviewSessionsCount' in data) || (data.interviewSessionsCount is number && data.interviewSessionsCount >= 0 && data.interviewSessionsCount <= 5000))
+        && (!('identityAssets' in data) || data.identityAssets == null || data.identityAssets is map)
+        && (!('atsFeedback' in data) || data.atsFeedback == null || data.atsFeedback is map)
+        && (!('agentMessages' in data) || (data.agentMessages is list && data.agentMessages.size() <= 120))
+        && isBoundedStringList(data, 'activityDates', 400);
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'email',
+          'photoURL',
+          'ageOrDob',
+          'education',
+          'college',
+          'branch',
+          'academicYear',
+          'location',
+          'preferredLanguage',
+          'skills',
+          'programmingLanguages',
+          'interests',
+          'dreamCareer',
+          'primaryGoal',
+          'experienceLevel',
+          'learningPreferences',
+          'dailyLearningTime',
+          'weeklyHours',
+          'completedProjectsSummary',
+          'githubUrl',
+          'linkedinUrl',
+          'portfolioUrl',
+          'hasCompletedOnboarding',
+          'onboardingStep',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /workspace/{workspaceDocId} {
+        allow get: if isValidId(userId) && isValidId(workspaceDocId) && isOwner(userId);
+        allow list: if isSignedIn() && resource.data.uid == request.auth.uid && request.auth.uid == userId;
+
+        allow create: if isValidId(userId)
+          && isValidId(workspaceDocId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidWorkspaceDoc(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId)
+          && isValidId(workspaceDocId)
+          && isOwner(userId)
+          && isValidWorkspaceDoc(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'recommendations',
+            'roadmapAssessment',
+            'roadmap',
+            'projects',
+            'learningHistory',
+            'studySchedule',
+            'skillGapReport',
+            'opportunityMatches',
+            'savedOpportunityIds',
+            'opportunityApplications',
+            'interviewSessionsCount',
+            'identityAssets',
+            'atsFeedback',
+            'resume',
+            'agentMessages',
+            'activityDates',
+            'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId) && isValidId(workspaceDocId) && isOwner(userId);
+      }
+    }
+  }
+}

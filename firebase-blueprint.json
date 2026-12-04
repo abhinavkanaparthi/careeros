@@ -1,0 +1,209 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated student profile and onboarding configuration owned by a single Firebase UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "ageOrDob": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "education": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "college": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "branch": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "academicYear": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "skills": {
+          "type": "array",
+          "description": "Bounded up to 40 technical skills"
+        },
+        "programmingLanguages": {
+          "type": "array",
+          "description": "Bounded up to 30 programming languages"
+        },
+        "interests": {
+          "type": "array",
+          "description": "Bounded up to 30 career interests"
+        },
+        "dreamCareer": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "primaryGoal": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "experienceLevel": {
+          "type": "string",
+          "enum": ["Beginner", "Intermediate", "Advanced"]
+        },
+        "learningPreferences": {
+          "type": "array",
+          "description": "Bounded up to 15 learning preferences"
+        },
+        "dailyLearningTime": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "weeklyHours": {
+          "type": "number"
+        },
+        "completedProjectsSummary": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "githubUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "portfolioUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "hasCompletedOnboarding": {
+          "type": "boolean"
+        },
+        "onboardingStep": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "name", "email", "hasCompletedOnboarding", "createdAt", "updatedAt"]
+    },
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "Per-user AI career roadmap, projects, learning modules, study schedule, resume, and agent memory.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recommendations": {
+          "type": "array"
+        },
+        "roadmapAssessment": {
+          "type": "object"
+        },
+        "roadmap": {
+          "type": "array"
+        },
+        "projects": {
+          "type": "array"
+        },
+        "learningHistory": {
+          "type": "array"
+        },
+        "studySchedule": {
+          "type": "object"
+        },
+        "skillGapReport": {
+          "type": "object"
+        },
+        "opportunityMatches": {
+          "type": "array"
+        },
+        "savedOpportunityIds": {
+          "type": "array"
+        },
+        "opportunityApplications": {
+          "type": "object"
+        },
+        "interviewSessionsCount": {
+          "type": "number"
+        },
+        "identityAssets": {
+          "type": "object"
+        },
+        "atsFeedback": {
+          "type": "object"
+        },
+        "resume": {
+          "type": "object"
+        },
+        "agentMessages": {
+          "type": "array"
+        },
+        "activityDates": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "roadmap", "projects", "learningHistory", "resume", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user profile and onboarding record strictly accessible only by the authenticated owner (request.auth.uid == userId)."
+    },
+    "/users/{userId}/workspace/{workspaceDocId}": {
+      "schema": {
+        "$ref": "#/entities/UserWorkspace"
+      },
+      "description": "Private workspace data (roadmap, projects, learning progress, resume, and AI conversation memory) strictly isolated per Firebase UID."
+    }
+  }
+}
