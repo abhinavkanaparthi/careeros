@@ -34,7 +34,7 @@ function mapFirebaseAuthError(err: unknown): string {
     case 'auth/popup-blocked':
       return 'Your browser blocked the Google sign-in popup. Please allow popups for this site and try again.';
     case 'auth/unauthorized-domain':
-      return `Domain not authorized in Firebase Authentication. Current domain (${currentHost}) must be added under Firebase Console → Authentication → Settings → Authorized domains.`;
+      return `Domain not authorized in Firebase Authentication. Current domain (${currentHost} / careernova-ai-2809.ai.studio) must be added under Firebase Console → Authentication → Settings → Authorized domains.`;
     case 'auth/operation-not-allowed':
       return 'Email/Password sign-in is not enabled in Firebase Console. Enable Email/Password under Firebase Console → Authentication → Sign-in method, or use Continue with Google.';
     case 'auth/invalid-credential':
