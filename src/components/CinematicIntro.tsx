@@ -8,15 +8,19 @@ interface CinematicIntroProps {
 interface BubbleSpec {
   id: number;
   size: number;
-  startX: number; // vw offset from center
-  startY: number; // vh offset from center
+  // Starting position at screen perimeter (in vw / vh offsets)
+  startX: number;
+  startY: number;
+  // Intermediate flight position (0.5s - 1.5s)
   midX: number;
   midY: number;
-  ringX: number; // px offset around logo formation
+  // Convergence ring target around central logo (1.5s - 2.5s)
+  ringX: number;
   ringY: number;
   startRotate: number;
+  midRotate: number;
   endRotate: number;
-  tint: 'blue' | 'cyan' | 'violet';
+  tint: 'cyan' | 'blue' | 'violet';
   delay: number;
   isInner: boolean;
 }
@@ -27,35 +31,61 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({ onComplete }) =>
     prefersReducedMotion ? 'brand' : 'edges'
   );
 
-  // 16 balanced glassmorphic bubbles arriving from all 4 screen edges & converging around logo
+  // 22 balanced glassmorphic bubbles emerging from edges, flying across screen, and converging around logo
   const bubbles = useMemo<BubbleSpec[]>(() => {
     const tints: BubbleSpec['tint'][] = ['cyan', 'blue', 'violet'];
-    return Array.from({ length: 16 }, (_, i) => {
-      const angle = (i / 16) * Math.PI * 2;
-      const edgeSide = i % 4;
+    return Array.from({ length: 22 }, (_, i) => {
+      const angle = (i / 22) * Math.PI * 2;
+      const edgeSide = i % 4; // 0: left, 1: right, 2: top, 3: bottom
+      
+      // Spawn from off-screen or outer perimeter edges
       const startX =
-        edgeSide === 0 ? -48 + (i % 3) * 8 : edgeSide === 1 ? 48 - (i % 3) * 8 : ((i * 23) % 76) - 38;
+        edgeSide === 0
+          ? -52 + (i % 3) * 4
+          : edgeSide === 1
+            ? 52 - (i % 3) * 4
+            : ((i * 17) % 80) - 40;
       const startY =
-        edgeSide === 2 ? -46 : edgeSide === 3 ? 46 : ((i * 31) % 72) - 36;
+        edgeSide === 2
+          ? -50 + (i % 3) * 3
+          : edgeSide === 3
+            ? 50 - (i % 3) * 3
+            : ((i * 29) % 76) - 38;
 
-      const isInner = i < 10;
-      const ringRadius = isInner ? 115 + (i % 3) * 26 : 195 + (i % 3) * 28;
+      const isInner = i < 12;
+      // Dual-orbit convergence halo around logo
+      const ringRadius = isInner ? 108 + (i % 3) * 18 : 178 + (i % 4) * 22;
       const ringX = Math.round(Math.cos(angle) * ringRadius);
-      const ringY = Math.round(Math.sin(angle) * ringRadius * 0.78);
+      const ringY = Math.round(Math.sin(angle) * ringRadius * 0.74);
+
+      // Mid-flight positions: some drift toward center, some float gracefully around outer regions
+      const driftTowardsCenter = i % 2 === 0;
+      const midX = driftTowardsCenter
+        ? Math.round(startX * 0.28 + Math.cos(angle + 0.5) * 16)
+        : Math.round(startX * 0.72 + Math.sin(angle * 1.5) * 14);
+      const midY = driftTowardsCenter
+        ? Math.round(startY * 0.28 + Math.sin(angle + 0.5) * 14)
+        : Math.round(startY * 0.72 + Math.cos(angle * 1.5) * 12);
+
+      // Varied bubble sizes: large, medium, small
+      const size = isInner
+        ? 24 + (i % 4) * 9 // 24px - 51px
+        : 14 + (i % 5) * 7; // 14px - 42px
 
       return {
         id: i,
-        size: isInner ? 26 + (i % 4) * 12 : 18 + (i % 3) * 10,
+        size,
         startX,
         startY,
-        midX: Math.round(startX * 0.35 + Math.cos(angle + 0.6) * 14),
-        midY: Math.round(startY * 0.35 + Math.sin(angle + 0.6) * 12),
+        midX,
+        midY,
         ringX,
         ringY,
-        startRotate: (i % 2 === 0 ? 1 : -1) * (18 + i * 3),
-        endRotate: (i % 2 === 0 ? -1 : 1) * 12,
+        startRotate: (i % 2 === 0 ? 1 : -1) * (15 + (i % 6) * 5),
+        midRotate: (i % 2 === 0 ? -1 : 1) * (25 + (i % 5) * 8),
+        endRotate: (i % 2 === 0 ? 1 : -1) * 14,
         tint: tints[i % tints.length],
-        delay: (i % 5) * 0.055,
+        delay: (i % 6) * 0.045,
         isInner,
       };
     });
@@ -65,17 +95,20 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({ onComplete }) =>
     if (prefersReducedMotion) {
       const reducedTimer = window.setTimeout(() => {
         onComplete();
-      }, 650);
+      }, 500);
       return () => window.clearTimeout(reducedTimer);
     }
 
-    // Strict 3.0-second choreography:
-    // 0.0-0.5s: edges | 0.5-1.5s: flight | 1.5-2.5s: converge + logo | 2.5-3.0s: brand + tagline + smooth handoff
-    const tFlight = window.setTimeout(() => setPhase('flight'), 420);
-    const tConverge = window.setTimeout(() => setPhase('converge'), 1450);
-    const tBrand = window.setTimeout(() => setPhase('brand'), 2250);
-    const tExit = window.setTimeout(() => setPhase('exit'), 2720);
-    const tDone = window.setTimeout(() => onComplete(), 3020);
+    // STRICT 3.0-SECOND CHOREOGRAPHY:
+    // 0.0 – 0.5s: Small translucent bubbles appear from screen edges
+    // 0.5 – 1.5s: Bubbles fly smoothly across screen, drift, rotate
+    // 1.5 – 2.5s: Bubbles converge towards center around logo; logo scales up + glowing aura
+    // 2.5 – 3.0s: Display "CareerPilot AI" and tagline; bubbles dissolve; smooth exit into app
+    const tFlight = window.setTimeout(() => setPhase('flight'), 500);
+    const tConverge = window.setTimeout(() => setPhase('converge'), 1500);
+    const tBrand = window.setTimeout(() => setPhase('brand'), 2500);
+    const tExit = window.setTimeout(() => setPhase('exit'), 2820);
+    const tDone = window.setTimeout(() => onComplete(), 3000);
 
     return () => {
       window.clearTimeout(tFlight);
@@ -86,7 +119,8 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({ onComplete }) =>
     };
   }, [onComplete, prefersReducedMotion]);
 
-  const showBrand = phase === 'converge' || phase === 'brand' || phase === 'exit';
+  const showLogo = phase === 'converge' || phase === 'brand' || phase === 'exit';
+  const showBrandText = phase === 'converge' || phase === 'brand' || phase === 'exit';
   const showTagline = phase === 'brand' || phase === 'exit';
   const isExiting = phase === 'exit';
 
@@ -94,110 +128,149 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({ onComplete }) =>
     <motion.div
       initial={{ opacity: 1 }}
       animate={{ opacity: isExiting ? 0 : 1 }}
-      transition={{ duration: prefersReducedMotion ? 0.18 : 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-0 z-50 overflow-hidden bg-[#020510] text-white select-none flex flex-col items-center justify-center"
-      aria-label="CareerNova AI startup animation"
+      transition={{ duration: prefersReducedMotion ? 0.15 : 0.22, ease: 'easeInOut' }}
+      className="fixed inset-0 z-50 overflow-hidden bg-[#070B14] text-white select-none flex flex-col items-center justify-center"
+      role="dialog"
+      aria-modal="true"
+      aria-label="CareerPilot AI startup animation"
+      data-testid="careerpilot-intro"
     >
-      {/* Clean ambient CareerNova AI midnight-navy gradient backdrop */}
+      {/* 0.0 - 0.5s: Clean, elegant background matching CareerPilot AI midnight theme */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 78% 60% at 50% 48%, rgba(22, 48, 108, 0.52) 0%, rgba(7, 13, 33, 0.92) 55%, #020510 100%)',
+            'radial-gradient(ellipse 85% 65% at 50% 50%, rgba(14, 30, 74, 0.65) 0%, rgba(7, 11, 20, 0.95) 60%, #070B14 100%)',
         }}
       />
 
-      {/* Subtle violet & electric-blue ambient haze */}
+      {/* Atmospheric deep azure & violet aurora ambient glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/4 w-[420px] h-[420px] rounded-full blur-[110px] opacity-35"
-        style={{ background: 'radial-gradient(circle, rgba(56, 189, 248, 0.38), transparent 70%)' }}
+        className="pointer-events-none absolute -top-28 left-1/4 w-[480px] h-[480px] rounded-full blur-[130px] opacity-40"
+        style={{ background: 'radial-gradient(circle, rgba(56, 189, 248, 0.42), transparent 70%)' }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 right-1/4 w-[420px] h-[420px] rounded-full blur-[115px] opacity-30"
+        className="pointer-events-none absolute -bottom-28 right-1/4 w-[480px] h-[480px] rounded-full blur-[130px] opacity-35"
         style={{ background: 'radial-gradient(circle, rgba(139, 92, 246, 0.38), transparent 70%)' }}
       />
 
-      {/* Top right unobtrusive Skip button for accessibility */}
-      <div className="absolute top-5 right-6 z-30">
+      {/* Top right accessible Skip control */}
+      <div className="absolute top-5 right-6 z-40">
         <button
           type="button"
           onClick={onComplete}
-          className="px-3.5 py-1.5 rounded-lg border border-white/15 bg-white/5 backdrop-blur-md text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors focus-visible:outline-2 focus-visible:outline-cyan-400"
+          aria-label="Skip intro animation"
+          className="px-3.5 py-1.5 rounded-lg border border-white/20 bg-white/10 hover:bg-white/15 backdrop-blur-md text-xs font-medium text-slate-200 hover:text-white transition-all shadow-sm focus-visible:outline-2 focus-visible:outline-cyan-400"
         >
           Skip
         </button>
       </div>
 
-      {/* Stage 1-4 Flying Glassmorphic Bubbles */}
+      {/* 0.0 - 2.5s: Flying Glassmorphic Bubbles */}
       {!prefersReducedMotion && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
           {bubbles.map((b) => {
-            const borderGlow =
-              b.tint === 'cyan'
-                ? 'rgba(103, 232, 249, 0.48)'
-                : b.tint === 'violet'
-                  ? 'rgba(196, 181, 253, 0.45)'
-                  : 'rgba(147, 197, 253, 0.46)';
-            const innerFill =
-              b.tint === 'cyan'
-                ? 'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.48) 0%, rgba(34,211,238,0.22) 38%, rgba(15,23,42,0.08) 100%)'
-                : b.tint === 'violet'
-                  ? 'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.46) 0%, rgba(139,92,246,0.24) 40%, rgba(15,23,42,0.08) 100%)'
-                  : 'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.48) 0%, rgba(59,130,246,0.24) 40%, rgba(15,23,42,0.08) 100%)';
+            const isCyan = b.tint === 'cyan';
+            const isViolet = b.tint === 'violet';
 
-            const target =
-              phase === 'edges'
-                ? { x: `${b.startX}vw`, y: `${b.startY}vh`, scale: 0.72, opacity: 0.65, rotate: b.startRotate }
-                : phase === 'flight'
-                  ? { x: `${b.midX}vw`, y: `${b.midY}vh`, scale: 1.04, opacity: 0.88, rotate: b.startRotate * 0.35 }
-                  : phase === 'converge'
-                    ? { x: b.ringX, y: b.ringY, scale: b.isInner ? 0.96 : 0.85, opacity: 0.92, rotate: b.endRotate }
-                    : {
-                        x: b.ringX * 1.12,
-                        y: b.ringY * 1.12,
-                        scale: 0.68,
-                        opacity: 0,
-                        rotate: b.endRotate * 1.4,
-                      };
+            const borderGlow = isCyan
+              ? 'rgba(103, 232, 249, 0.45)'
+              : isViolet
+                ? 'rgba(196, 181, 253, 0.42)'
+                : 'rgba(147, 197, 253, 0.42)';
+
+            // Translucent glassmorphism with soft internal tint and specular gradient
+            const innerFill = isCyan
+              ? 'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.7) 0%, rgba(34,211,238,0.24) 38%, rgba(14,165,233,0.1) 70%, rgba(7,11,20,0.06) 100%)'
+              : isViolet
+                ? 'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.68) 0%, rgba(139,92,246,0.24) 40%, rgba(99,102,241,0.1) 70%, rgba(7,11,20,0.06) 100%)'
+                : 'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.7) 0%, rgba(59,130,246,0.24) 40%, rgba(37,99,235,0.1) 70%, rgba(7,11,20,0.06) 100%)';
+
+            // Target positions across the 4 stages
+            let target;
+            if (phase === 'edges') {
+              // 0.0 - 0.5s: Small translucent bubbles appear from screen edges
+              target = {
+                x: `${b.startX * 0.9}vw`,
+                y: `${b.startY * 0.9}vh`,
+                scale: 0.7,
+                opacity: 0.75,
+                rotate: b.startRotate,
+              };
+            } else if (phase === 'flight') {
+              // 0.5 - 1.5s: Fly smoothly across screen with floating, drifting, slight rotation
+              target = {
+                x: `${b.midX}vw`,
+                y: `${b.midY}vh`,
+                scale: 1.05,
+                opacity: 0.9,
+                rotate: b.midRotate,
+              };
+            } else if (phase === 'converge') {
+              // 1.5 - 2.5s: Gradually converge towards center into formation around logo
+              target = {
+                x: b.ringX,
+                y: b.ringY,
+                scale: b.isInner ? 1.0 : 0.88,
+                opacity: 0.95,
+                rotate: b.endRotate,
+              };
+            } else {
+              // 2.5 - 3.0s: Bubbles gently fade away or dissolve softly
+              target = {
+                x: b.ringX * 1.14,
+                y: b.ringY * 1.14,
+                scale: 1.25,
+                opacity: 0,
+                rotate: b.endRotate * 1.5,
+              };
+            }
 
             return (
               <motion.div
                 key={b.id}
                 initial={{
-                  x: `${b.startX * 1.15}vw`,
-                  y: `${b.startY * 1.15}vh`,
-                  scale: 0.4,
+                  x: `${b.startX * 1.12}vw`,
+                  y: `${b.startY * 1.12}vh`,
+                  scale: 0.35,
                   opacity: 0,
                   rotate: b.startRotate,
                 }}
                 animate={target}
                 transition={{
-                  duration: phase === 'edges' ? 0.45 : phase === 'flight' ? 0.95 : phase === 'converge' ? 0.85 : 0.55,
-                  delay: phase === 'edges' ? b.delay : b.delay * 0.4,
-                  ease: [0.22, 1, 0.36, 1],
+                  duration:
+                    phase === 'edges'
+                      ? 0.48
+                      : phase === 'flight'
+                        ? 0.98
+                        : phase === 'converge'
+                          ? 0.96
+                          : 0.48,
+                  delay: phase === 'edges' ? b.delay : 0,
+                  ease: [0.25, 1, 0.5, 1], // Smooth acceleration & deceleration
                 }}
                 style={{
                   width: `${b.size}px`,
                   height: `${b.size}px`,
                   background: innerFill,
                   border: `1px solid ${borderGlow}`,
-                  boxShadow: `0 8px 28px rgba(15, 23, 42, 0.45), inset 0 1px 6px rgba(255, 255, 255, 0.45)`,
+                  boxShadow: `0 8px 28px rgba(2, 6, 23, 0.4), inset 0 2px 6px rgba(255, 255, 255, 0.45)`,
                   willChange: 'transform, opacity',
                 }}
                 className="absolute rounded-full backdrop-blur-md"
               >
-                {/* Realistic glass specular reflection highlight */}
+                {/* Realistic glass specular highlight reflection */}
                 <span
-                  className="block rounded-full bg-white/55 blur-[0.5px]"
+                  className="block rounded-full bg-white/75 blur-[0.4px]"
                   style={{
-                    width: `${Math.max(5, Math.round(b.size * 0.28))}px`,
-                    height: `${Math.max(3, Math.round(b.size * 0.14))}px`,
+                    width: `${Math.max(4, Math.round(b.size * 0.28))}px`,
+                    height: `${Math.max(2, Math.round(b.size * 0.14))}px`,
                     marginTop: `${Math.round(b.size * 0.18)}px`,
-                    marginLeft: `${Math.round(b.size * 0.22)}px`,
-                    transform: 'rotate(-28deg)',
+                    marginLeft: `${Math.round(b.size * 0.2)}px`,
+                    transform: 'rotate(-30deg)',
                   }}
                 />
               </motion.div>
@@ -206,77 +279,97 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({ onComplete }) =>
         </div>
       )}
 
-      {/* Center Formation: Glowing CareerNova AI Emblem + Name + Tagline */}
+      {/* 1.5 - 3.0s: Central Logo Formation & Brand Presentation */}
       <div className="relative z-20 flex flex-col items-center justify-center px-6 text-center">
+        {/* Logo with smooth scale-up, fade-in, and glowing aura (1.5 - 2.5s) */}
         <motion.div
-          initial={prefersReducedMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.68 }}
+          initial={prefersReducedMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.62 }}
           animate={
-            showBrand
+            showLogo
               ? { opacity: 1, scale: 1 }
-              : { opacity: 0, scale: 0.68 }
+              : { opacity: 0, scale: 0.62 }
           }
-          transition={{ duration: prefersReducedMotion ? 0 : 0.65, ease: [0.22, 1, 0.36, 1] }}
+          transition={{
+            duration: prefersReducedMotion ? 0 : 0.75,
+            ease: [0.22, 1, 0.36, 1],
+          }}
           className="relative flex items-center justify-center mb-5"
         >
-          {/* Subtle logo glow */}
+          {/* Subtle glowing aura around the logo */}
           <div
             aria-hidden="true"
-            className="absolute w-28 h-28 rounded-full blur-2xl opacity-75"
+            className="absolute w-32 h-32 rounded-full blur-2xl opacity-80 animate-pulse"
             style={{
               background:
-                'radial-gradient(circle, rgba(34, 211, 238, 0.42) 0%, rgba(59, 130, 246, 0.35) 48%, rgba(139, 92, 246, 0.25) 75%, transparent 100%)',
+                'radial-gradient(circle, rgba(34, 211, 238, 0.5) 0%, rgba(59, 130, 246, 0.4) 45%, rgba(139, 92, 246, 0.25) 75%, transparent 100%)',
             }}
           />
 
-          {/* Glassmorphic CareerNova AI emblem */}
-          <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl p-[1.5px] bg-gradient-to-br from-cyan-300/80 via-blue-500/80 to-violet-500/80 shadow-[0_0_38px_rgba(37,99,235,0.45)]">
-            <div className="w-full h-full rounded-[14.5px] bg-[#071026]/90 backdrop-blur-xl flex items-center justify-center">
+          {/* Premium CareerPilot AI glassmorphic emblem */}
+          <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl p-[1.5px] bg-gradient-to-br from-cyan-300 via-blue-500 to-violet-500 shadow-[0_0_42px_rgba(37,99,235,0.5)]">
+            <div className="w-full h-full rounded-[14.5px] bg-[#07112b]/95 backdrop-blur-xl flex items-center justify-center">
               <svg
-                viewBox="0 0 40 40"
-                className="w-9 h-9 sm:w-11 sm:h-11"
+                viewBox="0 0 48 48"
+                className="w-11 h-11 sm:w-13 sm:h-13"
                 fill="none"
                 aria-hidden="true"
               >
                 <defs>
-                  <linearGradient id="cn-emblem-grad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <linearGradient id="cp-emblem-grad" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor="#67E8F9" />
                     <stop offset="50%" stopColor="#3B82F6" />
                     <stop offset="100%" stopColor="#A78BFA" />
                   </linearGradient>
+                  <linearGradient id="cp-compass-core" x1="14" y1="14" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#FFFFFF" />
+                    <stop offset="100%" stopColor="#67E8F9" />
+                  </linearGradient>
                 </defs>
-                <circle cx="20" cy="20" r="15" stroke="url(#cn-emblem-grad)" strokeWidth="1.6" strokeOpacity="0.65" />
+                {/* Orbital pilot guide circle */}
+                <circle cx="24" cy="24" r="18" stroke="url(#cp-emblem-grad)" strokeWidth="1.8" strokeOpacity="0.75" />
+                {/* Precision pilot compass star */}
                 <path
-                  d="M20 7L23.5 16.5L33 20L23.5 23.5L20 33L16.5 23.5L7 20L16.5 16.5L20 7Z"
-                  fill="url(#cn-emblem-grad)"
+                  d="M24 8L27.8 20.2L40 24L27.8 27.8L24 40L20.2 27.8L8 24L20.2 20.2L24 8Z"
+                  fill="url(#cp-emblem-grad)"
                 />
+                {/* Central shining spark */}
+                <circle cx="24" cy="24" r="3.2" fill="url(#cp-compass-core)" />
               </svg>
             </div>
           </div>
         </motion.div>
 
+        {/* 2.5 – 3.0 SECONDS: Display the name clearly: CareerPilot AI */}
         <motion.div
-          initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+          initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
           animate={
-            showBrand
+            showBrandText
               ? { opacity: 1, y: 0 }
-              : { opacity: 0, y: 10 }
+              : { opacity: 0, y: 12 }
           }
-          transition={{ duration: prefersReducedMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
+          transition={{
+            duration: prefersReducedMotion ? 0 : 0.6,
+            ease: [0.22, 1, 0.36, 1],
+          }}
         >
-          <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-200 to-violet-300 bg-clip-text text-transparent pb-1">
-            CareerNova AI
+          <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-100 to-blue-200 bg-clip-text text-transparent pb-1">
+            CareerPilot AI
           </h1>
         </motion.div>
 
+        {/* 2.5 – 3.0 SECONDS: Tagline: 'Your Future. Your Skills. Your Journey.' */}
         <motion.p
-          initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+          initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
           animate={
             showTagline
               ? { opacity: 1, y: 0 }
-              : { opacity: 0, y: 8 }
+              : { opacity: 0, y: 10 }
           }
-          transition={{ duration: prefersReducedMotion ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-2.5 text-sm sm:text-lg font-medium tracking-tight text-cyan-100/90 min-h-[28px]"
+          transition={{
+            duration: prefersReducedMotion ? 0 : 0.45,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          className="mt-2.5 text-sm sm:text-lg font-medium tracking-wide text-cyan-200/90 min-h-[28px]"
         >
           Your Future. Your Skills. Your Journey.
         </motion.p>

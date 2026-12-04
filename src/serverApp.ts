@@ -11,7 +11,7 @@ import {
   getWorkspaceDb,
   isValidClientId,
   upsertSavedWorkspace,
-} from './db/workspaceStore.ts';
+} from './db/workspaceStore';
 
 const MODEL_NAME = 'gemini-4-hydrogen';
 
@@ -211,13 +211,30 @@ export const VERIFIED_OPPORTUNITIES = [
   },
 ];
 
-export function createCareerNovaApp(customDb?: DatabaseSync, options?: ServerAppOptions) {
+export function createCareerNovaApp(
+  customDbOrOptions?: DatabaseSync | ServerAppOptions,
+  options?: ServerAppOptions
+) {
   const app = express();
   app.use(express.json({ limit: '2mb' }));
 
+  let customDb: DatabaseSync | undefined;
+  let resolvedOptions: ServerAppOptions | undefined;
+
+  if (
+    customDbOrOptions &&
+    (typeof (customDbOrOptions as any).verifyIdToken === 'function' ||
+      typeof (customDbOrOptions as any).aiRateLimitPerMinute === 'number')
+  ) {
+    resolvedOptions = customDbOrOptions as ServerAppOptions;
+  } else {
+    customDb = customDbOrOptions as DatabaseSync | undefined;
+    resolvedOptions = options;
+  }
+
   const resolveDb = () => customDb ?? getWorkspaceDb();
-  const verifyToken = options?.verifyIdToken ?? defaultVerifyFirebaseToken;
-  const maxAiReqPerMin = options?.aiRateLimitPerMinute ?? 40;
+  const verifyToken = resolvedOptions?.verifyIdToken ?? defaultVerifyFirebaseToken;
+  const maxAiReqPerMin = resolvedOptions?.aiRateLimitPerMinute ?? 40;
   const aiRateBuckets = new Map<string, number[]>();
 
   const requireAuth = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {

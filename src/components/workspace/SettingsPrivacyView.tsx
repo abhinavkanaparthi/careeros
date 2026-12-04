@@ -11,6 +11,7 @@ interface SettingsPrivacyViewProps {
   onResetWorkspace: () => void;
   onRerunOnboarding: () => void;
   onReplayIntro: () => void;
+  onDeleteAccount?: () => void;
 }
 
 export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
@@ -22,10 +23,12 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
   onResetWorkspace,
   onRerunOnboarding,
   onReplayIntro,
+  onDeleteAccount,
 }) => {
   const [profileForm, setProfileForm] = useState<StudentProfile>(workspace.profile);
   const [savedNotice, setSavedNotice] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [importMessage, setImportMessage] = useState<string | null>(null);
 
   const handleSaveProfile = (e: React.FormEvent) => {
@@ -282,6 +285,38 @@ export const SettingsPrivacyView: React.FC<SettingsPrivacyViewProps> = ({
                 Cancel
               </button>
             </div>
+          )}
+
+          {onDeleteAccount && (
+            !confirmDelete ? (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-red-500/50 bg-red-500/10 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-500/20 transition-colors"
+              >
+                <span>Delete Account & Data</span>
+              </button>
+            ) : (
+              <div className="inline-flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDeleteAccount();
+                    setConfirmDelete(false);
+                  }}
+                  className="px-3.5 py-2 rounded-lg bg-red-700 text-white text-xs font-semibold hover:bg-red-800"
+                >
+                  Permanently Delete Account
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs"
+                >
+                  Cancel
+                </button>
+              </div>
+            )
           )}
         </div>
 
